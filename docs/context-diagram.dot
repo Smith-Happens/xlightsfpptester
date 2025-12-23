@@ -1,0 +1,32 @@
+// C4 Context Diagram: FPP Mobile Tester
+// Level 1: System in its environment
+
+digraph Context {
+  rankdir=TB;
+  node [shape=box, style=rounded];
+
+  // Personas
+  technician [label="Field Technician\n[Person]\n\nTests props while\nwalking display", shape=ellipse, style=filled, fillcolor=lightblue];
+
+  // Our System
+  fpp_tester [label="FPP Mobile Tester\n[Software System]\n\nMobile app for testing\nChristmas light props", style=filled, fillcolor=skyblue];
+
+  // External Systems
+  xlights [label="xLights\n[External Software]\n\nSequencing software\nwith model definitions", shape=box];
+
+  fpp_controllers [label="FPP Controllers (10)\n[Hardware Systems]\n\nF16V4, K32, K8, etc.\nControlling 100K+ channels", shape=box];
+
+  // Relationships
+  technician -> fpp_tester [label="Tests props via\ntouch interface"];
+  fpp_tester -> xlights [label="Imports model\ndefinitions\n[One-time]", style=dashed];
+  fpp_tester -> fpp_controllers [label="Sends test patterns\nvia REST API\n[HTTP/JSON]"];
+  fpp_controllers -> technician [label="Visual feedback\n(lights respond)", style=dashed, dir=back];
+
+  // Network boundary
+  subgraph cluster_network {
+    label="Local Network (10.50.0.x WiFi)";
+    style=dashed;
+    fpp_tester;
+    fpp_controllers;
+  }
+}

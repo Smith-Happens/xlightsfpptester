@@ -1,0 +1,45 @@
+// C4 Container Diagram: FPP Mobile Tester
+// Level 2: Technology choices and components
+
+digraph Container {
+  rankdir=TB;
+  compound=true;
+
+  // User
+  technician [label="Field Technician", shape=ellipse, style=filled, fillcolor=lightblue];
+
+  // Our System Containers
+  subgraph cluster_system {
+    label="FPP Mobile Tester";
+    style=filled;
+    fillcolor=lightgray;
+
+    pwa [label="Progressive Web App\n[Container: HTML/CSS/JS]\n\nUI for prop selection\nand test pattern control", style=filled, fillcolor=skyblue];
+
+    storage [label="Local Storage\n[Container: IndexedDB]\n\nStores prop mappings\nand controller list", style=filled, fillcolor=lightyellow];
+
+    pwa -> storage [label="Reads/writes\nprop config"];
+  }
+
+  // External Systems
+  xlights_export [label="xLights Model Export\n[File: .xmodel XML/JSON]\n\nProp definitions with\ncontroller/channel mappings", shape=box];
+
+  subgraph cluster_fpps {
+    label="FPP Controllers (10 devices)";
+    style=dashed;
+
+    fpp1 [label="F16V4\n[10.50.0.3]\nFPP REST API", shape=box];
+    fpp2 [label="FPP-K32-AB-1\n[10.50.0.4]\nFPP REST API", shape=box];
+    fpp_etc [label="... 8 more\ncontrollers", shape=box, style=dashed];
+  }
+
+  // Relationships
+  technician -> pwa [label="HTTPS\n(touch events)"];
+  pwa -> xlights_export [label="File import\n(one-time)", style=dashed];
+  pwa -> fpp1 [label="HTTP POST\n/api/command"];
+  pwa -> fpp2 [label="HTTP POST\n/api/command"];
+  pwa -> fpp_etc [label="HTTP", style=dashed];
+
+  // Network boundary
+  {rank=same; fpp1; fpp2; fpp_etc;}
+}
