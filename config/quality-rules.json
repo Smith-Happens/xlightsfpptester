@@ -1,0 +1,158 @@
+{
+  "version": "2.0",
+  "description": "Code quality thresholds for slop prevention and bug prevention",
+
+  "complexity": {
+    "max_function_lines": 50,
+    "max_file_lines": 500,
+    "max_cyclomatic_complexity": 10,
+    "max_line_length": 120,
+    "max_parameters": 5,
+    "max_nesting_depth": 4
+  },
+
+  "documentation": {
+    "min_docstring_coverage": 80,
+    "require_module_docstring": true,
+    "require_class_docstring": true,
+    "require_public_method_docstring": true,
+    "require_jsdoc_for_exports": true
+  },
+
+  "style": {
+    "enforce_linting": true,
+    "linters": {
+      "python": ["ruff", "black"],
+      "javascript": ["eslint", "prettier"],
+      "typescript": ["eslint", "prettier"],
+      "go": ["gofmt", "golint"],
+      "rust": ["rustfmt", "clippy"]
+    },
+    "fail_on_lint_errors": true,
+    "fail_on_format_errors": true
+  },
+
+  "naming": {
+    "python": {
+      "functions": "snake_case",
+      "classes": "PascalCase",
+      "constants": "UPPER_SNAKE_CASE",
+      "variables": "snake_case"
+    },
+    "javascript": {
+      "functions": "camelCase",
+      "classes": "PascalCase",
+      "constants": "UPPER_SNAKE_CASE",
+      "variables": "camelCase"
+    }
+  },
+
+  "testing": {
+    "coverage": {
+      "min_line_coverage": 80,
+      "min_branch_coverage": 70,
+      "min_function_coverage": 90,
+      "critical_path_coverage": 100
+    },
+    "mutation_testing": {
+      "enabled": true,
+      "min_mutation_score": 70,
+      "timeout_seconds": 300,
+      "tools": {
+        "javascript": "stryker",
+        "python": "mutmut",
+        "go": "go-mutesting"
+      }
+    },
+    "assertion_quality": {
+      "min_assertions_per_test": 1,
+      "min_assertion_ratio": 0.5,
+      "forbid_empty_tests": true
+    },
+    "property_based_testing": {
+      "enabled": true,
+      "recommended_for": [
+        "algorithms",
+        "data_transformations",
+        "parsers",
+        "serialization",
+        "mathematical_operations"
+      ],
+      "tools": {
+        "javascript": "fast-check",
+        "python": "hypothesis",
+        "go": "gopter"
+      }
+    },
+    "test_categories": {
+      "unit": {
+        "percentage": 60,
+        "fast_threshold_ms": 100
+      },
+      "integration": {
+        "percentage": 30,
+        "fast_threshold_ms": 1000
+      },
+      "e2e": {
+        "percentage": 10,
+        "fast_threshold_ms": 10000
+      }
+    }
+  },
+
+  "anti_patterns": {
+    "forbidden": [
+      "TODO",
+      "FIXME",
+      "HACK",
+      "XXX",
+      "console.log",
+      "print(",
+      "debugger",
+      "pass  # placeholder"
+    ],
+    "warn_only": [
+      "NOTE",
+      "OPTIMIZE"
+    ],
+    "exceptions": {
+      "allowed_in": ["tests/", "scripts/", "*.test.*", "*.spec.*"]
+    }
+  },
+
+  "code_review_gate": {
+    "enabled": true,
+    "trigger_on": {
+      "security_sensitive_paths": [
+        "src/auth/",
+        "src/security/",
+        "src/crypto/",
+        "api/",
+        "services/"
+      ],
+      "high_complexity_threshold": 15,
+      "file_changes_threshold": 10
+    },
+    "require_approval_for": [
+      "database_schema_changes",
+      "api_contract_changes",
+      "authentication_changes",
+      "authorization_changes"
+    ]
+  },
+
+  "enforcement": {
+    "blocking": [
+      "lint_errors",
+      "format_errors",
+      "max_complexity_exceeded",
+      "max_function_lines_exceeded"
+    ],
+    "warning_only": [
+      "missing_docstrings",
+      "long_lines",
+      "potential_dead_code",
+      "anti_patterns_warn"
+    ]
+  }
+}

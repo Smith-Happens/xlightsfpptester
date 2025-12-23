@@ -1,0 +1,64 @@
+{
+  "$schema": "./agent-config.schema.json",
+  "version": "1.0.0",
+  "source": {
+    "local": "agents/",
+    "upstream_repo": "https://github.com/turbobeest/agents",
+    "upstream_branch": "main",
+    "note": "Agents are bundled locally. Upstream is reference only."
+  },
+  "agents": {
+    "core": {
+      "_comment": "Always included - orchestration and planning",
+      "include": [
+        "orchestration-intelligence/core-orchestration/orchestrator",
+        "orchestration-intelligence/planning-assignment/planning-agent",
+        "orchestration-intelligence/quality-control/validation-depth-controller",
+        "orchestration-intelligence/knowledge-management/documentation-curator"
+      ]
+    },
+    "auditors": {
+      "_comment": "Cross-phase quality gates",
+      "include": [
+        "infrastructure-security/security-compliance/security-auditor",
+        "infrastructure-security/security-compliance/compliance-checker",
+        "development-architecture/system-architecture/architect-reviewer"
+      ]
+    },
+    "tech-stack": {
+      "_comment": "Auto-populated based on PRD Section 8",
+      "languages": [],
+      "frameworks": [],
+      "databases": [],
+      "infrastructure": []
+    },
+    "phase-specific": {
+      "_comment": "Override agents for specific phases",
+      "7": [],
+      "11": []
+    },
+    "custom": {
+      "_comment": "Project-specific agents created during development",
+      "include": []
+    }
+  },
+  "phase-gates": {
+    "_comment": "Agents that MUST pass before phase completion",
+    "4": ["security-auditor"],
+    "8": ["architect-reviewer", "security-auditor"],
+    "10": ["performance-engineer"],
+    "11": ["security-auditor", "compliance-checker"]
+  },
+  "proactive-triggers": {
+    "_comment": "Agents that auto-activate on file patterns",
+    "security-auditor": ["*auth*", "*secret*", "*crypto*", "*password*", "*token*"],
+    "sql-pro": ["*.sql", "*query*", "*migration*"],
+    "rust-safety-validator": ["*.rs"]
+  },
+  "invention": {
+    "_comment": "Allow creating new agents during development",
+    "enabled": true,
+    "contribute-back": true,
+    "custom-dir": ".claude/agents/custom"
+  }
+}

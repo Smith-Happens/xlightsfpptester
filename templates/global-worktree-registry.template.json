@@ -1,0 +1,133 @@
+{
+  "$schema": "./global-worktree-registry.schema.json",
+  "version": "1.0.0",
+  "registry_location": "~/.claude/global-worktree-registry.json",
+
+  "projects": {
+    "infrastructure": {
+      "name": "Platform Infrastructure",
+      "repo": "/Users/dev/projects/infrastructure",
+      "prd_id": "PRD-000",
+      "type": "infrastructure",
+      "parent": null,
+      "status": "active",
+      "worktrees": {},
+      "provides": [
+        {"interface": "MessageBus", "version": "2.1.0"},
+        {"interface": "APIGateway", "version": "3.0.0"},
+        {"interface": "ConfigService", "version": "1.2.0"}
+      ],
+      "requires": [],
+      "last_activity": "2025-12-21T10:00:00Z"
+    },
+
+    "auth-module": {
+      "name": "Auth Module",
+      "repo": "/Users/dev/projects/auth-module",
+      "prd_id": "PRD-025",
+      "type": "module",
+      "parent": "infrastructure",
+      "status": "active",
+      "worktrees": {
+        "phase-7-task-1": {
+          "phase": 7,
+          "task": 1,
+          "branch": "phase-7-task-1",
+          "path": "/Users/dev/projects/auth-module/worktrees/phase-7-task-1",
+          "status": "active",
+          "created_at": "2025-12-21T09:00:00Z",
+          "last_activity": "2025-12-21T10:30:00Z"
+        }
+      },
+      "provides": [
+        {"interface": "AuthGateway", "version": "2.0.0"},
+        {"interface": "TokenValidator", "version": "1.5.0"}
+      ],
+      "requires": [
+        {"interface": "MessageBus", "from_project": "infrastructure", "version": ">=2.0.0"},
+        {"interface": "UserStore", "from_project": "user-management", "version": ">=1.0.0"}
+      ],
+      "last_activity": "2025-12-21T10:30:00Z"
+    },
+
+    "user-management": {
+      "name": "User Management Module",
+      "repo": "/Users/dev/projects/user-management",
+      "prd_id": "PRD-030",
+      "type": "module",
+      "parent": "infrastructure",
+      "status": "active",
+      "worktrees": {},
+      "provides": [
+        {"interface": "UserStore", "version": "1.2.0"},
+        {"interface": "ProfileService", "version": "1.0.0"}
+      ],
+      "requires": [
+        {"interface": "MessageBus", "from_project": "infrastructure", "version": ">=2.0.0"},
+        {"interface": "AuthGateway", "from_project": "auth-module", "version": ">=1.0.0"}
+      ],
+      "last_activity": "2025-12-20T15:00:00Z"
+    },
+
+    "notification-service": {
+      "name": "Notification Service",
+      "repo": "/Users/dev/projects/notification-service",
+      "prd_id": "PRD-042",
+      "type": "service",
+      "parent": "infrastructure",
+      "status": "active",
+      "worktrees": {},
+      "provides": [
+        {"interface": "NotificationAPI", "version": "1.0.0"}
+      ],
+      "requires": [
+        {"interface": "MessageBus", "from_project": "infrastructure", "version": ">=2.0.0"},
+        {"interface": "UserStore", "from_project": "user-management", "version": ">=1.0.0"}
+      ],
+      "last_activity": "2025-12-19T12:00:00Z"
+    }
+  },
+
+  "relationships": [
+    {
+      "type": "parent-child",
+      "from": "infrastructure",
+      "to": "auth-module",
+      "notes": "Auth module is deployed into infrastructure"
+    },
+    {
+      "type": "parent-child",
+      "from": "infrastructure",
+      "to": "user-management",
+      "notes": "User management module is deployed into infrastructure"
+    },
+    {
+      "type": "parent-child",
+      "from": "infrastructure",
+      "to": "notification-service",
+      "notes": "Notification service is deployed into infrastructure"
+    },
+    {
+      "type": "depends-on",
+      "from": "auth-module",
+      "to": "user-management",
+      "interface": "UserStore",
+      "notes": "Auth needs user lookup for authentication"
+    },
+    {
+      "type": "provides-to",
+      "from": "auth-module",
+      "to": "user-management",
+      "interface": "AuthGateway",
+      "notes": "User management uses auth for protected endpoints"
+    },
+    {
+      "type": "sibling",
+      "from": "auth-module",
+      "to": "notification-service",
+      "notes": "Both are peer modules under infrastructure"
+    }
+  ],
+
+  "active_coordination": null
+}

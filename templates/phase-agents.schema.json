@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "phase-agents.schema.json",
+  "title": "Phase Agents Configuration",
+  "description": "Default agent assignments for each pipeline phase. Customized per-project during pre-phase gates.",
+  "type": "object",
+  "required": ["version", "phases"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema reference"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the configuration"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the configuration"
+    },
+    "agent_source": {
+      "type": "object",
+      "description": "Where agents are sourced from",
+      "properties": {
+        "local": {
+          "type": "string",
+          "description": "Local directory path for agents"
+        },
+        "upstream_repo": {
+          "type": "string",
+          "format": "uri",
+          "description": "Upstream repository URL for reference"
+        },
+        "upstream_branch": {
+          "type": "string",
+          "description": "Branch name in upstream repository"
+        },
+        "note": {
+          "type": "string",
+          "description": "Additional notes about agent sourcing"
+        }
+      }
+    },
+    "phases": {
+      "type": "object",
+      "description": "Agent assignments per phase (keyed by phase number)",
+      "patternProperties": {
+        "^[0-9]+$": {
+          "$ref": "#/definitions/phase_config"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_invention": {
+      "type": "object",
+      "description": "Configuration for on-demand PhD expert creation",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "phd_template": {
+          "type": "object",
+          "properties": {
+            "expertise_level": {
+              "type": "string",
+              "enum": ["focused", "expert", "phd"]
+            },
+            "model": {
+              "type": "string",
+              "enum": ["haiku", "sonnet", "opus"]
+            },
+            "required_fields": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "output_dir": {
+              "type": "string"
+            }
+          }
+        },
+        "contribute_back": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "target_repo": {"type": "string", "format": "uri"},
+            "requires_review": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "selection_prompts": {
+      "type": "object",
+      "description": "Templates for human agent selection prompts",
+      "properties": {
+        "pre_phase": {
+          "$ref": "#/definitions/selection_prompt"
+        },
+        "post_phase": {
+          "$ref": "#/definitions/selection_prompt"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "phase_config": {
+      "type": "object",
+      "required": ["name", "executors"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable phase name"
+        },
+        "executors": {
+          "type": "object",
+          "description": "Agents that execute the phase work",
+          "properties": {
+            "default": {
+              "type": "array",
+              "items": {"$ref": "#/definitions/agent_assignment"}
+            },
+            "tech_specific": {
+              "type": "object",
+              "description": "Technology-specific agent overrides",
+              "additionalProperties": {"type": "string"}
+            },
+            "infra_specific": {
+              "type": "object",
+              "description": "Infrastructure-specific agent overrides",
+              "additionalProperties": {"type": "string"}
+            },
+            "optional": {
+              "type": "array",
+              "items": {"type": "string"},
+              "description": "Optional specialist agents"
+            }
+          }
+        },
+        "auditors": {
+          "type": "object",
+          "description": "Agents that audit phase outputs",
+          "properties": {
+            "default": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "optional": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        },
+        "human_gate": {
+          "type": "object",
+          "description": "Human approval requirements",
+          "properties": {
+            "pre_phase": {
+              "type": "boolean",
+              "description": "Require human approval before phase starts"
+            },
+            "post_phase": {
+              "type": "boolean",
+              "description": "Require human approval after phase completes"
+            },
+            "notes": {
+              "type": "string",
+              "description": "Guidance for human reviewers"
+            }
+          }
+        }
+      }
+    },
+    "agent_assignment": {
+      "type": "object",
+      "required": ["agent", "role"],
+      "properties": {
+        "agent": {
+          "type": "string",
+          "description": "Agent identifier (name without .md extension)"
+        },
+        "path": {
+          "type": "string",
+          "description": "Relative path to agent file from agents/ directory"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["primary", "support", "advisor"],
+          "description": "Agent's role in the phase"
+        },
+        "description": {
+          "type": "string",
+          "description": "What this agent does in this phase"
+        }
+      }
+    },
+    "selection_prompt": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string",
+          "description": "Prompt template with {placeholders}"
+        },
+        "timeout_action": {
+          "type": "string",
+          "enum": ["accept_defaults", "wait", "skip"],
+          "description": "Action if human doesn't respond"
+        }
+      }
+    }
+  }
+}

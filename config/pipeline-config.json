@@ -1,0 +1,207 @@
+{
+  "version": "2.0",
+  "description": "Pipeline configuration for different development contexts. Phases 1-12.",
+
+  "modes": {
+    "full": {
+      "description": "Complete pipeline from ideation to production deployment",
+      "phases": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "required_phases": [3, 4, 5, 7, 9],
+      "optional_phases": [1, 2, 6, 8, 10, 11, 12],
+      "discovery_mode": "full",
+      "default": true
+    },
+
+    "component": {
+      "description": "Building a component/library for a larger system. Deployment happens elsewhere.",
+      "phases": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "skip_phases": [10, 11, 12],
+      "required_phases": [3, 5, 7, 9],
+      "optional_phases": [1, 2, 4, 6, 8],
+      "discovery_mode": "quick",
+      "focus": ["interface_contracts", "unit_tests", "api_documentation"],
+      "notes": {
+        "e2e_testing": "Performed at integration level in parent system",
+        "deployment": "Handled by parent system's deployment pipeline",
+        "monitoring": "Integrated with parent system's observability"
+      }
+    },
+
+    "library": {
+      "description": "Building a reusable library/package. Focus on API design and documentation.",
+      "phases": [2, 3, 5, 7, 9],
+      "skip_phases": [1, 4, 6, 8, 10, 11, 12],
+      "required_phases": [3, 5, 7],
+      "optional_phases": [2, 9],
+      "discovery_mode": "quick",
+      "focus": ["api_design", "documentation", "test_coverage", "examples"],
+      "notes": {
+        "prd_audit": "Lighter touch - focus on API contract",
+        "specs": "README-driven development instead of full specs"
+      }
+    },
+
+    "prototype": {
+      "description": "Quick prototype to validate an idea. Minimal process.",
+      "phases": [2, 5, 7],
+      "skip_phases": [1, 3, 4, 6, 8, 9, 10, 11, 12],
+      "required_phases": [7],
+      "optional_phases": [2, 5],
+      "discovery_mode": "quick",
+      "focus": ["core_functionality", "quick_iteration"],
+      "notes": {
+        "testing": "Happy path only",
+        "documentation": "Minimal - code comments",
+        "warning": "Not production-ready. Rebuild properly before shipping."
+      }
+    },
+
+    "microservice": {
+      "description": "Building a microservice for a distributed system.",
+      "phases": [2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "skip_phases": [1, 11, 12],
+      "required_phases": [3, 4, 5, 7, 9],
+      "optional_phases": [2, 6, 8, 10],
+      "discovery_mode": "quick",
+      "focus": ["interface_contracts", "api_documentation", "health_checks", "observability"],
+      "notes": {
+        "deployment": "Via service mesh or container orchestrator",
+        "e2e_testing": "Contract tests instead of full E2E"
+      }
+    }
+  },
+
+  "quick_discovery": {
+    "description": "Rapid yes/no discovery flow for experienced developers",
+    "sections": {
+      "vision": {
+        "questions": [
+          {"id": "description", "prompt": "One-line description:", "type": "text", "required": true},
+          {"id": "user", "prompt": "Primary user:", "type": "text", "required": true}
+        ],
+        "time": "30 seconds"
+      },
+      "scope": {
+        "questions": [
+          {"id": "backend", "prompt": "Backend API?", "type": "yn", "default": true},
+          {"id": "frontend", "prompt": "Frontend UI?", "type": "yn", "default": false},
+          {"id": "database", "prompt": "Database?", "type": "yn", "default": true},
+          {"id": "auth", "prompt": "Authentication?", "type": "yn", "default": false},
+          {"id": "external_apis", "prompt": "External APIs?", "type": "yn", "default": false},
+          {"id": "mobile", "prompt": "Mobile?", "type": "yn", "default": false}
+        ],
+        "time": "1 minute"
+      },
+      "layer": {
+        "questions": [
+          {"id": "layer", "prompt": "Architectural layer (L0-L5)?", "type": "choice", "options": ["L0", "L1", "L2", "L3", "L4", "L5"], "required": true}
+        ],
+        "time": "15 seconds"
+      },
+      "constraints": {
+        "questions": [
+          {"id": "performance", "prompt": "High performance critical?", "type": "yn", "followup": "latency target (ms)?"},
+          {"id": "security", "prompt": "Security critical?", "type": "yn", "followup": "compliance framework?"},
+          {"id": "availability", "prompt": "High availability?", "type": "yn", "followup": "SLA target?"},
+          {"id": "edge", "prompt": "Edge deployment?", "type": "yn", "default": false}
+        ],
+        "time": "1 minute"
+      },
+      "potential": {
+        "questions": [
+          {"id": "public_api", "prompt": "Public API?", "type": "ynf", "default": "future"},
+          {"id": "plugins", "prompt": "Plugin system?", "type": "ynf", "default": "no"},
+          {"id": "multi_tenant", "prompt": "Multi-tenant?", "type": "ynf", "default": "no"},
+          {"id": "self_hosted", "prompt": "Self-hosted option?", "type": "ynf", "default": "future"},
+          {"id": "ml_ai", "prompt": "ML/AI features?", "type": "ynf", "default": "no"}
+        ],
+        "time": "1 minute"
+      },
+      "pipeline": {
+        "questions": [
+          {"id": "skip_deploy", "prompt": "Skip deployment phase?", "type": "yn", "default": false, "note": "component mode"},
+          {"id": "skip_e2e", "prompt": "Skip E2E tests?", "type": "yn", "default": false, "note": "tested elsewhere"},
+          {"id": "generate_tasks", "prompt": "Auto-generate tasks.json?", "type": "yn", "default": true}
+        ],
+        "time": "30 seconds"
+      }
+    },
+    "total_time": "5-10 minutes"
+  },
+
+  "phase_dependencies": {
+    "description": "Which phases depend on which others (new numbering)",
+    "dependencies": {
+      "1": [],
+      "2": [1],
+      "3": [2],
+      "4": [3],
+      "5": [4],
+      "6": [5],
+      "7": [6],
+      "8": [7],
+      "9": [8],
+      "10": [9],
+      "11": [10],
+      "12": [11]
+    },
+    "phase_names": {
+      "1": "Ideation",
+      "2": "Discovery",
+      "3": "PRD Validation",
+      "4": "PRD Audit",
+      "5": "Task Decomposition",
+      "6": "Specification",
+      "7": "TDD Implementation",
+      "8": "Code Review",
+      "9": "Integration Testing",
+      "10": "E2E Testing",
+      "11": "Deployment",
+      "12": "Rollback"
+    }
+  },
+
+  "venue_configuration": {
+    "description": "Configure where different phases are executed",
+    "venues": {
+      "local": "Execute in this repository",
+      "external": "Execute in another repository/system",
+      "skip": "Phase not applicable"
+    },
+    "defaults": {
+      "1_ideation": "local",
+      "2_discovery": "local",
+      "3_validation": "local",
+      "4_audit": "local",
+      "5_task_decomposition": "local",
+      "6_specification": "local",
+      "7_implementation": "local",
+      "8_code_review": "local",
+      "9_integration_testing": "local",
+      "10_e2e_testing": "local",
+      "11_deployment": "local",
+      "12_rollback": "local"
+    }
+  },
+
+  "phase_mapping": {
+    "description": "Reference for migration from old numbering",
+    "old_to_new": {
+      "-1": 1,
+      "0": 2,
+      "1": 3,
+      "2": 4,
+      "3": 5,
+      "3.2": "5.1",
+      "3.5": "5.2",
+      "4": 6,
+      "4.5": "6.1",
+      "5": 7,
+      "5.5": 8,
+      "6": 9,
+      "7": 10,
+      "8": 11,
+      "8.5": 12
+    }
+  }
+}

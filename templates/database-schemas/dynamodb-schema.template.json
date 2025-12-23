@@ -1,0 +1,254 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Copyright (c) 2025 James J Ter Beest III. All Rights Reserved.",
+  "title": "DynamoDB Single-Table Design Template",
+  "description": "Template for DynamoDB single-table design with access patterns",
+
+  "tableDefinition": {
+    "TableName": "ApplicationTable",
+    "KeySchema": [
+      { "AttributeName": "PK", "KeyType": "HASH" },
+      { "AttributeName": "SK", "KeyType": "RANGE" }
+    ],
+    "AttributeDefinitions": [
+      { "AttributeName": "PK", "AttributeType": "S" },
+      { "AttributeName": "SK", "AttributeType": "S" },
+      { "AttributeName": "GSI1PK", "AttributeType": "S" },
+      { "AttributeName": "GSI1SK", "AttributeType": "S" },
+      { "AttributeName": "GSI2PK", "AttributeType": "S" },
+      { "AttributeName": "GSI2SK", "AttributeType": "S" }
+    ],
+    "GlobalSecondaryIndexes": [
+      {
+        "IndexName": "GSI1",
+        "KeySchema": [
+          { "AttributeName": "GSI1PK", "KeyType": "HASH" },
+          { "AttributeName": "GSI1SK", "KeyType": "RANGE" }
+        ],
+        "Projection": { "ProjectionType": "ALL" }
+      },
+      {
+        "IndexName": "GSI2",
+        "KeySchema": [
+          { "AttributeName": "GSI2PK", "KeyType": "HASH" },
+          { "AttributeName": "GSI2SK", "KeyType": "RANGE" }
+        ],
+        "Projection": { "ProjectionType": "KEYS_ONLY" }
+      }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "StreamSpecification": {
+      "StreamEnabled": true,
+      "StreamViewType": "NEW_AND_OLD_IMAGES"
+    },
+    "TimeToLiveSpecification": {
+      "AttributeName": "TTL",
+      "Enabled": true
+    }
+  },
+
+  "entityPatterns": {
+    "User": {
+      "description": "User profile and account data",
+      "keyPattern": {
+        "PK": "USER#<userId>",
+        "SK": "PROFILE"
+      },
+      "gsiPatterns": {
+        "GSI1": {
+          "GSI1PK": "ORG#<orgId>",
+          "GSI1SK": "USER#<userId>",
+          "purpose": "Get users by organization"
+        },
+        "GSI2": {
+          "GSI2PK": "EMAIL#<email>",
+          "GSI2SK": "USER",
+          "purpose": "Lookup user by email"
+        }
+      },
+      "attributes": {
+        "entityType": "USER",
+        "userId": "string (ULID)",
+        "email": "string",
+        "firstName": "string",
+        "lastName": "string",
+        "orgId": "string",
+        "status": "active|inactive|suspended",
+        "createdAt": "ISO8601",
+        "updatedAt": "ISO8601"
+      },
+      "sampleItem": {
+        "PK": "USER#01H5EXAMPLE123",
+        "SK": "PROFILE",
+        "GSI1PK": "ORG#01H5ORGID456",
+        "GSI1SK": "USER#01H5EXAMPLE123",
+        "GSI2PK": "EMAIL#john@example.com",
+        "GSI2SK": "USER",
+        "entityType": "USER",
+        "userId": "01H5EXAMPLE123",
+        "email": "john@example.com",
+        "firstName": "John",
+        "lastName": "Doe",
+        "orgId": "01H5ORGID456",
+        "status": "active",
+        "createdAt": "2024-01-15T10:30:00Z",
+        "updatedAt": "2024-01-15T10:30:00Z"
+      }
+    },
+
+    "Organization": {
+      "description": "Organization/tenant data",
+      "keyPattern": {
+        "PK": "ORG#<orgId>",
+        "SK": "METADATA"
+      },
+      "attributes": {
+        "entityType": "ORGANIZATION",
+        "orgId": "string (ULID)",
+        "name": "string",
+        "plan": "free|pro|enterprise",
+        "createdAt": "ISO8601"
+      },
+      "sampleItem": {
+        "PK": "ORG#01H5ORGID456",
+        "SK": "METADATA",
+        "entityType": "ORGANIZATION",
+        "orgId": "01H5ORGID456",
+        "name": "Acme Corp",
+        "plan": "pro",
+        "createdAt": "2024-01-01T00:00:00Z"
+      }
+    },
+
+    "Order": {
+      "description": "Order with items (transaction boundary)",
+      "keyPattern": {
+        "PK": "ORDER#<orderId>",
+        "SK": "METADATA"
+      },
+      "gsiPatterns": {
+        "GSI1": {
+          "GSI1PK": "USER#<userId>",
+          "GSI1SK": "ORDER#<createdAt>#<orderId>",
+          "purpose": "Get user's orders sorted by date"
+        }
+      },
+      "relatedItems": {
+        "OrderItem": {
+          "PK": "ORDER#<orderId>",
+          "SK": "ITEM#<itemIndex>",
+          "description": "Order line items stored with same PK for transaction"
+        }
+      },
+      "sampleItem": {
+        "PK": "ORDER#01H5ORDER789",
+        "SK": "METADATA",
+        "GSI1PK": "USER#01H5EXAMPLE123",
+        "GSI1SK": "ORDER#2024-01-15T10:30:00Z#01H5ORDER789",
+        "entityType": "ORDER",
+        "orderId": "01H5ORDER789",
+        "userId": "01H5EXAMPLE123",
+        "status": "confirmed",
+        "total": 150.00,
+        "createdAt": "2024-01-15T10:30:00Z"
+      }
+    },
+
+    "Session": {
+      "description": "User session with TTL for auto-expiration",
+      "keyPattern": {
+        "PK": "SESSION#<sessionId>",
+        "SK": "SESSION"
+      },
+      "gsiPatterns": {
+        "GSI1": {
+          "GSI1PK": "USER#<userId>",
+          "GSI1SK": "SESSION#<sessionId>",
+          "purpose": "Get all sessions for a user"
+        }
+      },
+      "attributes": {
+        "TTL": "Unix timestamp for auto-deletion"
+      },
+      "sampleItem": {
+        "PK": "SESSION#abc123",
+        "SK": "SESSION",
+        "GSI1PK": "USER#01H5EXAMPLE123",
+        "GSI1SK": "SESSION#abc123",
+        "entityType": "SESSION",
+        "userId": "01H5EXAMPLE123",
+        "createdAt": "2024-01-15T10:30:00Z",
+        "TTL": 1705488600
+      }
+    }
+  },
+
+  "accessPatterns": [
+    {
+      "id": "AP1",
+      "description": "Get user by ID",
+      "operation": "GetItem",
+      "key": { "PK": "USER#<userId>", "SK": "PROFILE" }
+    },
+    {
+      "id": "AP2",
+      "description": "Get user by email",
+      "operation": "Query",
+      "index": "GSI2",
+      "key": { "GSI2PK": "EMAIL#<email>", "GSI2SK": "USER" }
+    },
+    {
+      "id": "AP3",
+      "description": "List users in organization",
+      "operation": "Query",
+      "index": "GSI1",
+      "key": { "GSI1PK": "ORG#<orgId>" },
+      "keyCondition": "begins_with(GSI1SK, 'USER#')"
+    },
+    {
+      "id": "AP4",
+      "description": "Get user's orders (newest first)",
+      "operation": "Query",
+      "index": "GSI1",
+      "key": { "GSI1PK": "USER#<userId>" },
+      "keyCondition": "begins_with(GSI1SK, 'ORDER#')",
+      "scanDirection": "DESC"
+    },
+    {
+      "id": "AP5",
+      "description": "Get order with all items",
+      "operation": "Query",
+      "key": { "PK": "ORDER#<orderId>" },
+      "note": "Returns metadata and all items in single query"
+    },
+    {
+      "id": "AP6",
+      "description": "Get organization metadata",
+      "operation": "GetItem",
+      "key": { "PK": "ORG#<orgId>", "SK": "METADATA" }
+    }
+  ],
+
+  "transactionExamples": {
+    "createOrder": {
+      "description": "Create order with items atomically",
+      "operations": [
+        { "Put": { "TableName": "ApplicationTable", "Item": "Order metadata" } },
+        { "Put": { "TableName": "ApplicationTable", "Item": "Order item 1" } },
+        { "Put": { "TableName": "ApplicationTable", "Item": "Order item 2" } },
+        { "Update": { "TableName": "ApplicationTable", "Key": "User", "UpdateExpression": "SET orderCount = orderCount + 1" } }
+      ]
+    }
+  },
+
+  "bestPractices": [
+    "Use ULID or KSUID for sortable unique IDs",
+    "Prefix all keys with entity type for clarity",
+    "Use composite sort keys for flexible queries (TYPE#DATE#ID)",
+    "Store related items with same PK for transactional access",
+    "Use sparse GSIs to reduce storage costs",
+    "Set TTL on ephemeral data (sessions, tokens)",
+    "Avoid hot partitions with write sharding if needed",
+    "Use ProjectionType: KEYS_ONLY for GSIs when possible"
+  ]
+}

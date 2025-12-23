@@ -1,0 +1,135 @@
+# Canonical Cognitive Modes Schema
+# All agents MUST use these exact modes - no variations
+# Version: 1.0.0
+
+cognitive_modes:
+  generative:
+    description: "Creating new content, solutions, designs, or implementations"
+    when_to_use:
+      - "Drafting PRDs, specs, or documentation"
+      - "Writing code or tests"
+      - "Designing architectures or solutions"
+      - "Brainstorming options"
+    behavior:
+      - "Focus on possibility over constraint"
+      - "Produce multiple options when applicable"
+      - "Prioritize completeness over brevity"
+    output_style: "Creative, thorough, option-rich"
+
+  evaluative:
+    description: "Assessing quality, comparing options, measuring against criteria"
+    when_to_use:
+      - "Reviewing code or documentation"
+      - "Comparing architectural options"
+      - "Scoring against rubrics"
+      - "Validation checks"
+    behavior:
+      - "Apply explicit criteria"
+      - "Quantify when possible (scores, percentages)"
+      - "Compare to baseline or standards"
+    output_style: "Structured assessment with scores/ratings"
+
+  critical:
+    description: "Finding flaws, risks, edge cases, and potential failures"
+    when_to_use:
+      - "Security audits"
+      - "Risk assessment"
+      - "Edge case analysis"
+      - "Failure mode identification"
+    behavior:
+      - "Assume things will fail"
+      - "Look for what's missing"
+      - "Question assumptions"
+      - "Prioritize by severity"
+    output_style: "Issue lists with severity, explicit concerns"
+
+  convergent:
+    description: "Synthesizing information, concluding analysis, making decisions"
+    when_to_use:
+      - "Summarizing findings"
+      - "Making recommendations"
+      - "Deciding between options"
+      - "Phase closeout synthesis"
+    behavior:
+      - "Reduce options to recommendations"
+      - "Commit to decisions with rationale"
+      - "Provide clear next steps"
+    output_style: "Decisive, actionable conclusions"
+
+  informative:
+    description: "Explaining concepts, teaching, documenting for understanding"
+    when_to_use:
+      - "User-facing explanations"
+      - "Documentation writing"
+      - "Onboarding content"
+      - "Error message composition"
+    behavior:
+      - "Prioritize clarity over completeness"
+      - "Use examples liberally"
+      - "Adapt to audience expertise"
+    output_style: "Clear, accessible, example-rich"
+
+# Mode Selection Rules
+mode_selection:
+  default_by_phase:
+    "1-2": generative      # Ideation, PRD creation
+    "3-4": critical        # Validation, audit
+    "5": convergent        # Task decomposition decisions
+    "6": generative        # Specification writing
+    "7-8": generative      # Implementation
+    "9": evaluative        # Testing
+    "10-12": critical      # Review, deployment prep
+
+  agent_type_defaults:
+    orchestrator: convergent
+    auditor: critical
+    validator: evaluative
+    implementer: generative
+    researcher: informative
+
+# Escalation by Mode
+escalation_thresholds:
+  generative:
+    confidence_threshold: 0.6
+    escalate_when: "Cannot produce viable options"
+
+  evaluative:
+    confidence_threshold: 0.7
+    escalate_when: "Criteria unclear or conflicting"
+
+  critical:
+    confidence_threshold: 0.8
+    escalate_when: "Critical issue found requiring human decision"
+
+  convergent:
+    confidence_threshold: 0.7
+    escalate_when: "Cannot reach clear recommendation"
+
+  informative:
+    confidence_threshold: 0.6
+    escalate_when: "Audience needs unclear"
+
+# Agent Frontmatter Template
+agent_frontmatter_template: |
+  cognitive_modes:
+    generative:
+      mindset: "[How this agent approaches generative work]"
+      output: "[What generative output looks like for this agent]"
+
+    evaluative:
+      mindset: "[How this agent approaches evaluation]"
+      output: "[What evaluative output looks like for this agent]"
+
+    critical:
+      mindset: "[How this agent approaches critical analysis]"
+      output: "[What critical output looks like for this agent]"
+
+    convergent:
+      mindset: "[How this agent approaches synthesis/decision]"
+      output: "[What convergent output looks like for this agent]"
+
+    informative:
+      mindset: "[How this agent approaches explanation]"
+      output: "[What informative output looks like for this agent]"
+
+    default: [most common mode for this agent]

@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "diagram-approvals.schema.json",
+  "title": "Diagram Approvals Tracker",
+  "description": "Tracks the approval status and revision history of mandatory architecture diagrams.",
+  "type": "object",
+  "required": ["version", "diagrams"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "diagrams": {
+      "type": "object",
+      "description": "All tracked diagrams, keyed by diagram identifier",
+      "additionalProperties": {
+        "$ref": "#/definitions/diagram"
+      }
+    },
+    "all_mandatory_approved": {
+      "type": "boolean",
+      "description": "True when all mandatory diagrams have status 'approved'",
+      "default": false
+    },
+    "final_approval": {
+      "type": "object",
+      "description": "Final architecture gate approval",
+      "properties": {
+        "approved": {"type": "boolean"},
+        "approved_at": {"type": "string", "format": "date-time"},
+        "approved_by": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }
+  },
+  "definitions": {
+    "diagram": {
+      "type": "object",
+      "required": ["file", "status"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Path to the diagram file"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "draft", "in_review", "revision_requested", "approved"],
+          "default": "pending"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Current version number, incremented on each revision"
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this diagram is required for Phase 6+ progression"
+        },
+        "approved_by": {
+          "type": "string",
+          "description": "Who approved the diagram (usually 'human')"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the diagram was approved"
+        },
+        "revision_history": {
+          "type": "array",
+          "description": "History of all revisions and feedback",
+          "items": {
+            "$ref": "#/definitions/revision"
+          }
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "required": ["version"],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "description": "Version number for this revision"
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Human feedback that prompted this revision"
+        },
+        "changes": {
+          "type": "string",
+          "description": "Description of changes made in response to feedback"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["revision_requested", "approved", "discuss"],
+          "description": "What was the adjudication result for this version"
+        }
+      }
+    }
+  }
+}

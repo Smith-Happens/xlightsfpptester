@@ -1,0 +1,94 @@
+{
+  "description": "Phase renumbering mapping from old scheme to new 1-12 scheme",
+  "version": "5.0",
+  "rationale": "Eliminate negative numbers and confusing decimals. Clean 1-12 numbering with sub-phases as .1, .2",
+
+  "mapping": {
+    "old_to_new": {
+      "-1": 1,
+      "0": 2,
+      "1": 3,
+      "2": 4,
+      "3": 5,
+      "3.2": 5.1,
+      "3.5": 5.2,
+      "4": 6,
+      "4.5": 6.1,
+      "5": 7,
+      "5.5": 8,
+      "6": 9,
+      "7": 10,
+      "8": 11,
+      "8.5": 12
+    },
+    "new_to_old": {
+      "1": -1,
+      "2": 0,
+      "3": 1,
+      "4": 2,
+      "5": 3,
+      "5.1": 3.2,
+      "5.2": 3.5,
+      "6": 4,
+      "6.1": 4.5,
+      "7": 5,
+      "8": 5.5,
+      "9": 6,
+      "10": 7,
+      "11": 8,
+      "12": 8.5
+    }
+  },
+
+  "phases": [
+    {"phase": 1, "name": "Ideation", "optional": true, "human_gate": "interactive"},
+    {"phase": 2, "name": "Discovery", "optional": true, "human_gate": "interactive"},
+    {"phase": 3, "name": "PRD Validation", "optional": false, "human_gate": "approve"},
+    {"phase": 4, "name": "PRD Audit", "optional": false, "human_gate": "approve"},
+    {"phase": 5, "name": "Task Decomposition", "optional": false, "human_gate": "approve"},
+    {"phase": 5.1, "name": "Task Review Gate", "optional": false, "human_gate": "approve", "parent": 5},
+    {"phase": 5.2, "name": "Coupling Analysis", "optional": true, "human_gate": null, "parent": 5},
+    {"phase": 6, "name": "Specification", "optional": false, "human_gate": null},
+    {"phase": 6.1, "name": "Test Strategy", "optional": false, "human_gate": null, "parent": 6},
+    {"phase": 7, "name": "TDD Implementation", "optional": false, "human_gate": null},
+    {"phase": 8, "name": "Code Review", "optional": true, "human_gate": "approve"},
+    {"phase": 9, "name": "Integration Testing", "optional": false, "human_gate": null},
+    {"phase": 10, "name": "E2E Testing", "optional": false, "human_gate": "go_no_go"},
+    {"phase": 11, "name": "Deployment", "optional": false, "human_gate": "approve"},
+    {"phase": 12, "name": "Rollback", "optional": false, "human_gate": null, "trigger": "on_failure"}
+  ],
+
+  "signal_mapping": {
+    "old_to_new": {
+      "PHASE0_COMPLETE": "PHASE2_COMPLETE",
+      "PHASE3_START": "PHASE5_START",
+      "PHASE3_COMPLETE": "PHASE5_COMPLETE",
+      "PHASE4_SPECS_CREATED": "PHASE6_SPECS_CREATED",
+      "PHASE5_COMPLETE": "PHASE7_COMPLETE",
+      "PHASE6_COMPLETE": "PHASE9_COMPLETE",
+      "PHASE7_COMPLETE": "PHASE10_COMPLETE",
+      "PHASE8_COMPLETE": "PHASE11_COMPLETE"
+    }
+  },
+
+  "files_to_update": [
+    "config/skill-rules.json",
+    "config/pipeline-config.json",
+    "README.md",
+    "skills/*/SKILL.md",
+    "hooks/*.sh",
+    "lib/*.sh",
+    "docs/*.md",
+    "scripts/*.sh",
+    "commands/*.md",
+    "tests/**/*.sh"
+  ],
+
+  "search_patterns": [
+    "phase.{0,5}(-1|0|[0-8](\\.5)?)",
+    "Phase.{0,5}(-1|0|[0-8])",
+    "PHASE[0-8]",
+    "phase_-?[0-8]",
+    "phase-?[0-8]"
+  ]
+}

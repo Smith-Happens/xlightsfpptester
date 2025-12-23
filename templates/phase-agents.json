@@ -1,0 +1,510 @@
+{
+  "$schema": "./phase-agents.schema.json",
+  "version": "1.0.0",
+  "description": "Default agent assignments for each phase. Customized per-project during pre-phase gates.",
+
+  "agent_source": {
+    "local": "agents/",
+    "upstream_repo": "https://github.com/turbobeest/agents",
+    "upstream_branch": "main",
+    "note": "Agents are bundled in this repo. Upstream is reference only."
+  },
+
+  "phases": {
+    "1": {
+      "name": "Ideation",
+      "executors": {
+        "default": [
+          {
+            "agent": "ideation-agent",
+            "path": "-02-pipeline-agents/-dev-system/01-02-ideation-discovery/ideation-agent.md",
+            "role": "primary",
+            "description": "Structures raw ideas into actionable concepts"
+          },
+          {
+            "agent": "first-principles-engineer",
+            "path": "-02-pipeline-agents/-pipeline-core/pipeline-advisors/first-principles-engineer.md",
+            "role": "support",
+            "description": "Challenges assumptions, finds core truths"
+          }
+        ],
+        "optional": ["business-analyst"]
+      },
+      "auditors": {
+        "default": ["first-principles-advisor"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Confirm idea direction before proceeding"
+      }
+    },
+
+    "2": {
+      "name": "Discovery",
+      "executors": {
+        "default": [
+          {
+            "agent": "discovery-agent",
+            "path": "-02-pipeline-agents/-dev-system/01-02-ideation-discovery/discovery-agent.md",
+            "role": "primary",
+            "description": "Coordinates research across all discovery stages"
+          },
+          {
+            "agent": "docs-architect",
+            "path": "-03-agents/documentation-content/technical-writing/docs-architect.md",
+            "role": "support",
+            "description": "Organizes and synthesizes research findings"
+          }
+        ],
+        "optional": ["data-scientist", "search-specialist", "architecture-diagram-arbiter"]
+      },
+      "auditors": {
+        "default": ["validation-depth-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Review discovery findings before PRD"
+      }
+    },
+
+    "3": {
+      "name": "PRD Validation",
+      "executors": {
+        "default": [
+          {
+            "agent": "prd-validator",
+            "path": "-02-pipeline-agents/-dev-system/03-05-validation-planning/prd-validator.md",
+            "role": "primary",
+            "description": "Validates PRD structure and completeness"
+          },
+          {
+            "agent": "documentation-writer",
+            "path": "-03-agents/documentation-content/technical-writing/documentation-writer.md",
+            "role": "support",
+            "description": "Ensures requirements are well-documented"
+          }
+        ],
+        "optional": ["ui-ux-designer"]
+      },
+      "auditors": {
+        "default": ["quality-gate-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": false,
+        "post_phase": true,
+        "notes": "Human must approve PRD before audit"
+      }
+    },
+
+    "4": {
+      "name": "PRD Audit",
+      "executors": {
+        "default": [
+          {
+            "agent": "prd-auditor",
+            "path": "-02-pipeline-agents/-dev-system/03-05-validation-planning/prd-auditor.md",
+            "role": "primary",
+            "description": "Deep audit of PRD requirements"
+          },
+          {
+            "agent": "security-auditor",
+            "path": "-02-pipeline-agents/-dev-system/06-09-implementation/security-auditor.md",
+            "role": "primary",
+            "description": "Identifies security gaps in requirements"
+          },
+          {
+            "agent": "architect-reviewer",
+            "path": "-02-pipeline-agents/-dev-system/03-05-validation-planning/architect-reviewer.md",
+            "role": "primary",
+            "description": "Validates architectural feasibility"
+          }
+        ],
+        "optional": ["compliance-checker", "risk-manager", "mobile-security-specialist"]
+      },
+      "auditors": {
+        "default": ["quality-gate-controller"],
+        "optional": ["mobile-security-specialist"]
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Critical gate - commit to building after this"
+      }
+    },
+
+    "5": {
+      "name": "Task Decomposition",
+      "executors": {
+        "default": [
+          {
+            "agent": "task-decomposer",
+            "path": "-02-pipeline-agents/-dev-system/03-05-validation-planning/task-decomposer.md",
+            "role": "primary",
+            "description": "Breaks PRD into granular, trackable tasks"
+          },
+          {
+            "agent": "assignment-agent",
+            "path": "-02-pipeline-agents/-pipeline-core/pipeline-control/assignment-agent.md",
+            "role": "support",
+            "description": "Assigns complexity and dependencies"
+          },
+          {
+            "agent": "coupling-analyzer",
+            "path": "-02-pipeline-agents/-dev-system/03-05-validation-planning/coupling-analyzer.md",
+            "role": "support",
+            "description": "Analyzes task dependencies and coupling"
+          }
+        ],
+        "optional": []
+      },
+      "auditors": {
+        "default": ["validation-depth-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": false,
+        "post_phase": true,
+        "notes": "Review task breakdown before specs"
+      }
+    },
+
+    "6": {
+      "name": "Specification",
+      "executors": {
+        "default": [
+          {
+            "agent": "specification-agent",
+            "path": "-02-pipeline-agents/-dev-system/06-09-implementation/specification-agent.md",
+            "role": "primary",
+            "description": "Generates OpenSpec specifications from tasks"
+          }
+        ],
+        "tech_specific": {
+          "_comment": "Added based on PRD Section 8 tech stack",
+          "typescript": "typescript-pro",
+          "python": "python-pro",
+          "rust": "rust-pro",
+          "go": "golang-pro",
+          "react": "reactjs-expert",
+          "nextjs": "nextjs-expert",
+          "vue": "vue-expert",
+          "nuxt": "vue-expert",
+          "angular": "angular-expert",
+          "svelte": "svelte-expert",
+          "expo": "expo-expert",
+          "react-native": "react-native-expert",
+          "android": "android-developer",
+          "kotlin": "android-developer",
+          "ios": "ios-developer",
+          "swift": "ios-developer",
+          "flutter": "flutter-expert",
+          "electron": "electron-expert",
+          "tauri": "tauri-expert",
+          "tailwind": "tailwind-expert",
+          "postgresql": "sql-pro",
+          "neo4j": "neo4j-expert",
+          "mongodb": "mongodb-expert",
+          "dynamodb": "dynamodb-expert",
+          "elasticsearch": "elasticsearch-expert",
+          "cassandra": "cassandra-expert",
+          "firebase": "firebase-expert",
+          "firestore": "firebase-expert",
+          "pinecone": "vector-database-expert",
+          "weaviate": "vector-database-expert",
+          "chroma": "vector-database-expert",
+          "langchain": "llm-integration-specialist",
+          "llamaindex": "llm-integration-specialist",
+          "openai": "llm-integration-specialist",
+          "rag": "llm-integration-specialist",
+          "huggingface": "huggingface-specialist",
+          "transformers": "huggingface-specialist",
+          "pytorch": "pytorch-expert",
+          "torch": "pytorch-expert"
+        },
+        "optional": ["graphql-architect", "openapi-rest-expert", "ui-ux-designer", "frontend-developer", "design-system-architect", "accessibility-specialist", "storybook-expert", "vector-database-expert", "llm-integration-specialist", "huggingface-specialist", "pytorch-expert", "firebase-expert", "cassandra-expert"]
+      },
+      "auditors": {
+        "default": ["quality-gate-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Approve tech-specific agent selection"
+      }
+    },
+
+    "7": {
+      "name": "TDD Implementation",
+      "executors": {
+        "default": [
+          {
+            "agent": "tdd-implementation-agent",
+            "path": "-02-pipeline-agents/-dev-system/06-09-implementation/tdd-implementation-agent.md",
+            "role": "primary",
+            "description": "Writes tests first, then implementation"
+          },
+          {
+            "agent": "test-strategist",
+            "path": "-02-pipeline-agents/-dev-system/06-09-implementation/test-strategist.md",
+            "role": "support",
+            "description": "Designs test strategy and coverage goals"
+          }
+        ],
+        "tech_specific": {
+          "_comment": "Language and framework-specific experts for TDD",
+          "typescript": "typescript-pro",
+          "python": "python-pro",
+          "rust": "rust-pro",
+          "react": "reactjs-expert",
+          "nextjs": "nextjs-expert",
+          "vue": "vue-expert",
+          "angular": "angular-expert",
+          "expo": "expo-expert",
+          "react-native": "react-native-expert",
+          "android": "android-developer",
+          "ios": "ios-developer",
+          "flutter": "flutter-expert",
+          "electron": "electron-expert",
+          "tauri": "tauri-expert"
+        },
+        "optional": ["unit-test-specialist", "test-automator", "playwright-automation-specialist", "storybook-expert", "accessibility-specialist"]
+      },
+      "auditors": {
+        "default": ["security-auditor"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": false,
+        "notes": "Confirm test strategy before implementation"
+      }
+    },
+
+    "8": {
+      "name": "Code Review",
+      "executors": {
+        "default": [
+          {
+            "agent": "code-review-gate",
+            "path": "-02-pipeline-agents/-dev-system/06-09-implementation/code-review-gate.md",
+            "role": "primary",
+            "description": "Reviews implementation against specs"
+          },
+          {
+            "agent": "security-auditor",
+            "path": "-02-pipeline-agents/-dev-system/06-09-implementation/security-auditor.md",
+            "role": "primary",
+            "description": "Security-focused code review"
+          }
+        ],
+        "optional": ["performance-engineer", "sast-analyzer", "mobile-security-specialist"]
+      },
+      "auditors": {
+        "default": ["architect-reviewer"],
+        "optional": ["mobile-security-specialist"]
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Critical gate - code must pass all reviews"
+      }
+    },
+
+    "9": {
+      "name": "Integration Testing",
+      "executors": {
+        "default": [
+          {
+            "agent": "integration-testing-gate",
+            "path": "-02-pipeline-agents/-dev-system/10-testing/integration-testing-gate.md",
+            "role": "primary",
+            "description": "Designs and runs integration tests"
+          },
+          {
+            "agent": "database-optimizer",
+            "path": "-03-agents/data-intelligence/database-operations/database-optimizer.md",
+            "role": "support",
+            "description": "Optimizes data layer integration"
+          }
+        ],
+        "data_specific": {
+          "mongodb": "mongodb-expert",
+          "dynamodb": "dynamodb-expert",
+          "elasticsearch": "elasticsearch-expert",
+          "cassandra": "cassandra-expert",
+          "firebase": "firebase-expert",
+          "firestore": "firebase-expert"
+        },
+        "optional": ["integration-test-coordinator", "mongodb-expert", "dynamodb-expert", "elasticsearch-expert", "cassandra-expert", "firebase-expert", "observability-engineer"]
+      },
+      "auditors": {
+        "default": ["quality-gate-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": false,
+        "post_phase": true,
+        "notes": "Review integration test results"
+      }
+    },
+
+    "10": {
+      "name": "E2E Validation",
+      "executors": {
+        "default": [
+          {
+            "agent": "e2e-testing-gate",
+            "path": "-02-pipeline-agents/-dev-system/10-testing/e2e-testing-gate.md",
+            "role": "primary",
+            "description": "End-to-end test execution"
+          },
+          {
+            "agent": "performance-engineer",
+            "path": "-03-agents/performance-reliability/performance-engineer.md",
+            "role": "primary",
+            "description": "Performance and load testing"
+          }
+        ],
+        "optional": ["chaos-engineer", "penetration-tester", "playwright-automation-specialist", "accessibility-specialist", "mobile-security-specialist"]
+      },
+      "auditors": {
+        "default": ["quality-gate-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Approve for production readiness"
+      }
+    },
+
+    "11": {
+      "name": "Deployment",
+      "executors": {
+        "default": [
+          {
+            "agent": "deployment-engineer",
+            "path": "-03-agents/cloud-infrastructure/deployment-operations/deployment-engineer.md",
+            "role": "primary",
+            "description": "Orchestrates deployment pipeline"
+          },
+          {
+            "agent": "deployment-gate",
+            "path": "-02-pipeline-agents/-dev-system/11-12-deployment/deployment-gate.md",
+            "role": "support",
+            "description": "Validates deployment readiness"
+          }
+        ],
+        "infra_specific": {
+          "_comment": "Added based on PRD Section 8 infrastructure",
+          "aws": "aws-architect",
+          "gcp": "gcp-architect",
+          "azure": "azure-architect",
+          "docker": "docker-agent",
+          "kubernetes": "kubernetes-agent",
+          "terraform": "terraform-specialist",
+          "istio": "service-mesh-expert",
+          "linkerd": "service-mesh-expert",
+          "github-actions": "github-actions-specialist",
+          "mobile": "app-store-specialist",
+          "fastlane": "fastlane-expert",
+          "ios-deploy": "fastlane-expert",
+          "android-deploy": "fastlane-expert"
+        },
+        "optional": ["devops-troubleshooter", "github-actions-specialist", "observability-engineer", "app-store-specialist", "service-mesh-expert", "fastlane-expert", "mobile-security-specialist"]
+      },
+      "auditors": {
+        "default": ["security-auditor", "compliance-checker"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "Critical gate - approve production deployment"
+      }
+    },
+
+    "12": {
+      "name": "Rollback & Recovery",
+      "executors": {
+        "default": [
+          {
+            "agent": "incident-responder",
+            "path": "-03-agents/cloud-infrastructure/deployment-operations/incident-responder.md",
+            "role": "primary",
+            "description": "Handles rollback execution"
+          },
+          {
+            "agent": "database-admin",
+            "path": "-03-agents/data-intelligence/database-operations/database-admin.md",
+            "role": "support",
+            "description": "Data recovery and rollback"
+          }
+        ],
+        "optional": ["devops-troubleshooter"]
+      },
+      "auditors": {
+        "default": ["quality-gate-controller"],
+        "optional": []
+      },
+      "human_gate": {
+        "pre_phase": true,
+        "post_phase": true,
+        "notes": "All rollback decisions require human approval"
+      }
+    }
+  },
+
+  "meta_agents": {
+    "_comment": "Agents for improving the pipeline itself, not project development",
+    "pipeline_enhancement": {
+      "claude-code-expert": {
+        "path": "-02-pipeline-agents/-pipeline-core/meta/claude-code-expert.md",
+        "purpose": "Monitor Claude Code releases and propose pipeline enhancements",
+        "model": "opus",
+        "tier": "phd",
+        "activation": {
+          "periodic": "monthly",
+          "on_demand": true,
+          "triggers": ["pipeline upgrade", "new claude code release", "feature exploration"]
+        }
+      }
+    },
+    "invocation": {
+      "template": "Activate {agent} to review latest Claude Code capabilities and propose pipeline enhancements.",
+      "recommended_frequency": "monthly or after major Claude Code releases"
+    }
+  },
+
+  "agent_invention": {
+    "enabled": true,
+    "phd_template": {
+      "expertise_level": "phd",
+      "model": "opus",
+      "required_fields": ["name", "domain", "specializations", "system_prompt"],
+      "output_dir": ".claude/agents/custom"
+    },
+    "contribute_back": {
+      "enabled": true,
+      "target_repo": "https://github.com/turbobeest/agents",
+      "requires_review": true
+    }
+  },
+
+  "selection_prompts": {
+    "pre_phase": {
+      "template": "Phase {phase_num} ({phase_name}) is about to begin.\n\nDefault Executors:\n{default_executors}\n\nOptional Specialists:\n{optional_agents}\n\nBased on your project, would you like to:\n[A] Accept defaults\n[C] Customize selection\n[I] Invent a new PhD-expert",
+      "timeout_action": "accept_defaults"
+    },
+    "post_phase": {
+      "template": "Phase {phase_num} ({phase_name}) has completed.\n\nOutputs produced:\n{phase_outputs}\n\nDefault Auditors:\n{default_auditors}\n\nBased on what was produced, would you like to:\n[A] Accept default auditors\n[C] Customize auditor selection\n[I] Invent a specialist auditor",
+      "timeout_action": "accept_defaults"
+    }
+  }
+}

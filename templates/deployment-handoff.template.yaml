@@ -1,0 +1,125 @@
+# Deployment Handoff Protocol
+# Defines how this module is integrated into the parent infrastructure
+
+version: "1.0.0"
+
+# This module
+source:
+  module_name: "Auth Module"
+  prd_id: "PRD-025"
+  version: "2.0.0"
+  repo: "git@github.com:org/auth-module.git"
+  branch: "main"
+  commit: null  # Set at handoff time
+
+# Target infrastructure
+target:
+  system_name: "Platform Infrastructure"
+  prd_id: "PRD-000"
+  repo: "git@github.com:org/infrastructure.git"
+  integration_branch: "feature/integrate-auth-module-v2"
+
+# What gets deployed
+artifacts:
+  # Compiled output
+  - source_path: "dist/"
+    destination_path: "packages/auth/"
+    type: code
+
+  # TypeScript types
+  - source_path: "types/"
+    destination_path: "shared/types/auth/"
+    type: types
+
+  # Configuration templates
+  - source_path: "config/production.template.yaml"
+    destination_path: "config/modules/auth.yaml"
+    type: config
+    transform: "envsubst < $SOURCE > $DEST"
+
+  # API documentation
+  - source_path: "docs/api/"
+    destination_path: "docs/modules/auth/"
+    type: docs
+
+# Validation steps
+validation:
+  # Run these in source repo before handoff
+  pre_handoff:
+    - name: "Unit tests pass"
+      command: "npm run test:unit"
+      required: true
+
+    - name: "Integration tests pass"
+      command: "npm run test:integration"
+      required: true
+
+    - name: "Build succeeds"
+      command: "npm run build"
+      required: true
+
+    - name: "No security vulnerabilities"
+      command: "npm audit --audit-level=high"
+      required: true
+
+    - name: "Types compile"
+      command: "npm run typecheck"
+      required: true
+
+  # Run these in target repo after handoff
+  post_handoff:
+    - name: "Target builds with new module"
+      command: "npm run build"
+      required: true
+
+    - name: "Target tests pass"
+      command: "npm run test"
+      required: true
+
+    - name: "Integration tests with module"
+      command: "npm run test:integration -- --filter=auth"
+      required: true
+
+    - name: "E2E smoke test"
+      command: "npm run e2e:smoke"
+      required: false  # Nice to have
+
+# Verify interface contracts
+interface_verification:
+  imports_satisfied:
+    - interface: "MessageBus"
+      provider: "PRD-001"
+      version_required: ">=2.0.0"
+      version_available: null  # Checked at handoff time
+
+    - interface: "UserStore"
+      provider: "PRD-030"
+      version_required: ">=1.0.0"
+      version_available: null
+
+  exports_registered:
+    - interface: "AuthGateway"
+      version: "2.0.0"
+      registered_in: "infrastructure/interface-registry.json"
+
+    - interface: "TokenValidator"
+      version: "1.5.0"
+      registered_in: "infrastructure/interface-registry.json"
+
+# Rollback strategy
+rollback:
+  strategy: "git-revert"
+  commands:
+    - "git revert HEAD --no-edit"
+    - "git push origin $BRANCH"
+    - "npm run deploy:rollback"
+
+# Notifications
+notifications:
+  - type: "slack"
+    target: "#deployments"
+    on: "both"
+
+  - type: "github-issue"
+    target: "org/infrastructure"
+    on: "failure"

@@ -1,0 +1,1147 @@
+{
+  "version": "6.0",
+  "activation_mode": "codeword",
+  "architecture": "agent-first",
+  "description": "Agent-first pipeline where agents execute phases. Skills are playbooks. Every phase has pre/post gates for agent selection. PhD-experts can be invented when needed.",
+  "agent_first_config": {
+    "phase_agents_file": "templates/phase-agents.json",
+    "pre_phase_gate": "PHASE_GATE_V1",
+    "post_phase_gate": "PHASE_GATE_V1",
+    "agent_inventor": "AGENT_INVENTOR_V1",
+    "human_confirmation_modes": {
+      "quick": "Single Y/n confirmation for defaults",
+      "full": "Interactive agent selection",
+      "auto": "Accept defaults without confirmation (dangerous)"
+    },
+    "gate_flow": "PRE_PHASE_{N} → PHASE_{N}_EXECUTION → POST_PHASE_{N} → AUDIT → PRE_PHASE_{N+1}"
+  },
+  "skills": [
+    {
+      "skill": "phase-gate",
+      "activation_code": "PHASE_GATE_V1",
+      "phase": "all",
+      "trigger_conditions": {
+        "user_patterns": [
+          "select agents",
+          "choose executors",
+          "pick auditors",
+          "agent selection",
+          "customize agents"
+        ],
+        "auto_trigger_on": "phase_transition"
+      },
+      "parameters": {
+        "gate_type": ["pre", "post"],
+        "phase_number": "1-12"
+      },
+      "outputs": {
+        "files": [".claude/phase-state.json"],
+        "signals": ["PRE_PHASE_{N}_COMPLETE", "POST_PHASE_{N}_COMPLETE", "PHASE_{N}_AUDITED"]
+      },
+      "priority": 0,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Core skill for agent-first architecture. Runs at every phase boundary for executor/auditor selection."
+    },
+    {
+      "skill": "agent-inventor",
+      "activation_code": "AGENT_INVENTOR_V1",
+      "phase": "any",
+      "trigger_conditions": {
+        "user_patterns": [
+          "create agent",
+          "invent agent",
+          "new expert",
+          "phd expert",
+          "custom agent",
+          "specialist agent"
+        ],
+        "invoked_from": ["PHASE_GATE_V1"]
+      },
+      "outputs": {
+        "files": [".claude/agents/custom/*.md", ".claude/agent-config.json"],
+        "signals": ["AGENT_INVENTED"]
+      },
+      "priority": 0,
+      "interactive": true,
+      "requires_human": true,
+      "phd_config": {
+        "expertise_level": "phd",
+        "model": "opus",
+        "contribute_back": true,
+        "target_repo": "https://github.com/turbobeest/agents"
+      },
+      "note": "Creates PhD-grade expert agents when no suitable agent exists. Opus model required for PhD-level depth."
+    },
+    {
+      "skill": "agent-curator",
+      "activation_code": "AGENT_CURATOR_V1",
+      "phase": "any",
+      "trigger_conditions": {
+        "user_patterns": [
+          "curate agent",
+          "improve agent",
+          "update agent",
+          "optimize agent",
+          "agent curation",
+          "prepare agent for project",
+          "enhance agent"
+        ],
+        "invoked_from": ["PHASE_GATE_V1", "manual"]
+      },
+      "parameters": {
+        "agent": "path/to/agent.md",
+        "mode": ["broad", "project"],
+        "project": "optional project name"
+      },
+      "outputs": {
+        "files": ["agents/**/*.md", ".claude/curation-logs/*.md"],
+        "signals": ["CURATION_STARTED", "CURATION_PHASE_COMPLETE", "CURATION_COMPLETE"]
+      },
+      "priority": 0,
+      "interactive": true,
+      "requires_human": true,
+      "curation_config": {
+        "orchestrator": "agent-curation-orchestrator",
+        "sub_agents": ["agent-knowledge-researcher", "web-researcher", "tier-editors"],
+        "phases": ["knowledge", "persona", "tooling", "corpora", "instructions"],
+        "one_agent_at_a_time": true,
+        "upstream_contribution": true
+      },
+      "note": "Deep curation of agent definitions through structured human conversation. Coordinates knowledge research, persona refinement, and instruction optimization."
+    },
+    {
+      "skill": "ideation",
+      "activation_code": "IDEATION_V1",
+      "phase": 1,
+      "trigger_conditions": {
+        "user_patterns": [
+          "help me brainstorm",
+          "I have an idea",
+          "what should I build",
+          "explore ideas",
+          "ideation",
+          "not sure what to build",
+          "brainstorm with me"
+        ],
+        "resume_patterns": [
+          "resume ideation",
+          "continue brainstorming",
+          "where were we in ideation",
+          "pick up ideation"
+        ],
+        "phase_state": "pre_discovery"
+      },
+      "outputs": {
+        "files": [".ideation/ideation-summary.md"],
+        "signals": ["IDEATION_COMPLETE"],
+        "next_activation": "PHASE2_DISCOVERY_V1"
+      },
+      "priority": 1,
+      "interactive": true,
+      "requires_human": true,
+      "supports_resume": true,
+      "state_file": ".ideation/ideation-state.json",
+      "note": "Phase 1: Blue-sky ideation before discovery. Helps users figure out WHAT to build."
+    },
+    {
+      "skill": "discovery",
+      "activation_code": "PHASE2_DISCOVERY_V1",
+      "phase": 2,
+      "trigger_conditions": {
+        "user_patterns": [
+          "start discovery",
+          "begin discovery",
+          "help me write a PRD",
+          "create PRD from scratch"
+        ],
+        "resume_patterns": [
+          "resume discovery",
+          "continue discovery",
+          "pick up discovery",
+          "where were we in discovery"
+        ],
+        "signals_detected": ["IDEATION_COMPLETE"],
+        "phase_state": "initial"
+      },
+      "outputs": {
+        "files": ["PRD.md"],
+        "signals": ["PHASE2_COMPLETE"],
+        "next_activation": "PRD_VALIDATOR_V2"
+      },
+      "priority": 2,
+      "interactive": true,
+      "requires_human": true,
+      "supports_resume": true,
+      "state_file": ".claude/discovery-state.json",
+      "note": "Phase 2: Guided PRD creation through 9 stages including user discovery and strategic alignment"
+    },
+    {
+      "skill": "discovery",
+      "activation_code": "PHASE2_DISCOVERY_QUICK_V1",
+      "phase": 2,
+      "mode": "quick",
+      "trigger_conditions": {
+        "user_patterns": [
+          "quick discovery",
+          "express discovery",
+          "fast PRD",
+          "rapid discovery",
+          "quick PRD"
+        ],
+        "phase_state": "initial"
+      },
+      "outputs": {
+        "files": ["PRD.md"],
+        "signals": ["PHASE2_COMPLETE"],
+        "next_activation": "PRD_VALIDATOR_V2"
+      },
+      "priority": 2,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 2 Quick mode: Y/N questions, 5-10 minutes instead of full discovery"
+    },
+    {
+      "skill": "discovery",
+      "activation_code": "PHASE2_DISCOVERY_COMPONENT_V1",
+      "phase": 2,
+      "mode": "component",
+      "trigger_conditions": {
+        "user_patterns": [
+          "component mode",
+          "library mode",
+          "building a component",
+          "building a library",
+          "skip deployment",
+          "component development"
+        ],
+        "phase_state": "initial"
+      },
+      "outputs": {
+        "files": ["PRD.md", ".claude/pipeline-config.json"],
+        "signals": ["PHASE2_COMPLETE", "COMPONENT_MODE_ENABLED"],
+        "next_activation": "PRD_VALIDATOR_V2"
+      },
+      "pipeline_config": {
+        "mode": "component",
+        "skip_phases": [10, 11, 12],
+        "optional_phases": [10]
+      },
+      "priority": 2,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 2 Component mode: skips deployment phases, focuses on interface contracts"
+    },
+    {
+      "skill": "pipeline-orchestration",
+      "activation_code": "PIPELINE_ORCHESTRATION_V1",
+      "phase": 2,
+      "trigger_conditions": {
+        "user_patterns": [
+          "begin automated development",
+          "start pipeline",
+          "automate development",
+          "run full pipeline",
+          "phase 2 complete"
+        ],
+        "file_exists": ["PRD.md", ".taskmaster/docs/discovery-signoff.md"],
+        "phase_state": "phase2_complete"
+      },
+      "outputs": {
+        "signals": ["PIPELINE_STARTED"],
+        "next_activation": "PRD_VALIDATOR_V2"
+      },
+      "priority": 2
+    },
+    {
+      "skill": "prd-validator",
+      "activation_code": "PRD_VALIDATOR_V2",
+      "phase": 3,
+      "trigger_conditions": {
+        "user_patterns": [
+          "validate PRD",
+          "check PRD",
+          "PRD validation"
+        ],
+        "signals_detected": ["PIPELINE_STARTED", "PHASE2_COMPLETE"],
+        "phase_state": "ready_for_validation"
+      },
+      "outputs": {
+        "files": [".claude/reports/prd-validation-report.md"],
+        "signals": ["PRD_VALIDATED", "PRD_VALIDATION_FAILED"],
+        "next_activation": "PRD_AUDIT_V1"
+      },
+      "priority": 3,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 3: Validates PRD against 19-section schema, L0-L5 layers, interface contracts, EARS format"
+    },
+    {
+      "skill": "prd-audit",
+      "activation_code": "PRD_AUDIT_V1",
+      "phase": 4,
+      "trigger_conditions": {
+        "user_patterns": [
+          "audit PRD",
+          "PRD audit",
+          "quality audit"
+        ],
+        "signals_detected": ["PRD_VALIDATED"],
+        "phase_state": "validation_complete"
+      },
+      "outputs": {
+        "files": [".claude/audit-report.json"],
+        "signals": ["PRD_AUDIT_COMPLETE", "PRD_AUDIT_BLOCKED"],
+        "next_activation": "PRD_TO_TASKS_V1"
+      },
+      "priority": 4,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 4: 90-dimension quality audit with profiles (quick/security/production/full)"
+    },
+    {
+      "skill": "prd-to-tasks",
+      "activation_code": "PRD_TO_TASKS_V1",
+      "phase": 5,
+      "trigger_conditions": {
+        "user_patterns": [
+          "generate tasks",
+          "parse prd",
+          "create tasks",
+          "task decomposition",
+          "tasks.json",
+          "product requirements",
+          "requirements document"
+        ],
+        "file_patterns": [
+          "PRD.md",
+          "requirements.md",
+          "product-requirements",
+          "docs/PRD",
+          "docs/requirements"
+        ],
+        "phase_state": "ready_for_tasks"
+      },
+      "outputs": {
+        "files": ["tasks.json"],
+        "signals": ["PHASE5_START", "TASKS_GENERATED"],
+        "next_activation": "TASK_REVIEW_GATE_V1"
+      },
+      "priority": 5
+    },
+    {
+      "skill": "use-existing-tasks",
+      "activation_code": "USE_EXISTING_TASKS_V1",
+      "phase": 5,
+      "trigger_conditions": {
+        "user_patterns": [
+          "use existing tasks",
+          "skip prd",
+          "skip prd parsing",
+          "tasks already exist",
+          "I have tasks.json",
+          "use my tasks.json",
+          "start from tasks.json",
+          "skip to complexity"
+        ],
+        "file_exists": [".taskmaster/tasks/tasks.json"],
+        "phase_state": "tasks_exist"
+      },
+      "outputs": {
+        "signals": ["TASKS_GENERATED", "PRD_SKIPPED"],
+        "next_activation": "COUPLING_ANALYSIS_V1"
+      },
+      "priority": 5,
+      "note": "Phase 5: Bypasses PRD parsing when tasks.json already exists"
+    },
+    {
+      "skill": "task-review-gate",
+      "activation_code": "TASK_REVIEW_GATE_V1",
+      "phase": 5.1,
+      "trigger_conditions": {
+        "user_patterns": [
+          "review tasks",
+          "check tasks",
+          "modify task",
+          "refine tasks",
+          "approve tasks"
+        ],
+        "signals_detected": ["TASKS_GENERATED"],
+        "phase_state": "tasks_awaiting_review"
+      },
+      "outputs": {
+        "files": ["tasks-reviewed.json"],
+        "signals": ["TASKS_APPROVED", "TASKS_UNDER_REVIEW"],
+        "next_activation": "COUPLING_ANALYSIS_V1"
+      },
+      "priority": 5.1,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 5.1: Human gate for task approval"
+    },
+    {
+      "skill": "coupling-analysis",
+      "activation_code": "COUPLING_ANALYSIS_V1",
+      "phase": 5.2,
+      "trigger_conditions": {
+        "user_patterns": [
+          "task-master show",
+          "taskmaster show",
+          "tightly coupled",
+          "loosely coupled",
+          "parallel implementation",
+          "parallel tasks",
+          "coupling analysis",
+          "analyze coupling",
+          "task coupling",
+          "proposal strategy",
+          "analyze tasks"
+        ],
+        "file_patterns": [".taskmaster/tasks.json", "tasks.json"],
+        "signals_detected": ["TASKS_APPROVED"],
+        "phase_state": "tasks_approved"
+      },
+      "outputs": {
+        "signals": ["COUPLING_ANALYZED"],
+        "next_activation": "TASK_DECOMPOSER_V1"
+      },
+      "priority": 5.2,
+      "optional": true,
+      "can_skip_via_signal": "SKIP_COUPLING_ANALYSIS",
+      "note": "Phase 5.2: Optional analysis for parallel task identification. Auto-skipped in quick mode."
+    },
+    {
+      "skill": "task-decomposer",
+      "activation_code": "TASK_DECOMPOSER_V1",
+      "phase": 5,
+      "trigger_conditions": {
+        "user_patterns": [
+          "expand task",
+          "analyze complexity",
+          "generate subtasks",
+          "break down task",
+          "decompose task"
+        ],
+        "signals_detected": ["COUPLING_ANALYZED"],
+        "phase_state": "coupling_complete"
+      },
+      "outputs": {
+        "files": ["updated tasks.json"],
+        "signals": ["PHASE5_COMPLETE"],
+        "next_activation": "SPEC_GEN_V1"
+      },
+      "priority": 5,
+      "note": "Phase 5: Final task decomposition step"
+    },
+    {
+      "skill": "agent-selector",
+      "activation_code": "AGENT_SELECTOR_V1",
+      "phase": 5.5,
+      "trigger_conditions": {
+        "user_patterns": [
+          "select agents",
+          "configure agents",
+          "choose agents",
+          "agent setup"
+        ],
+        "signals_detected": ["PHASE5_COMPLETE"],
+        "phase_state": "tasks_complete"
+      },
+      "outputs": {
+        "files": [".claude/agent-config.json", ".claude/agents/"],
+        "signals": ["AGENTS_CONFIGURED"],
+        "next_activation": "SPEC_GEN_V1"
+      },
+      "priority": 5.5,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 5.5: Select and configure agents based on PRD tech stack"
+    },
+    {
+      "skill": "spec-gen",
+      "activation_code": "SPEC_GEN_V1",
+      "phase": 6,
+      "trigger_conditions": {
+        "user_patterns": [
+          "openspec proposal",
+          "create spec",
+          "generate proposal",
+          "specification",
+          "requirements spec"
+        ],
+        "signals_detected": ["PHASE5_COMPLETE"],
+        "phase_state": "ready_for_specs"
+      },
+      "outputs": {
+        "files": [".openspec/proposals/*.md"],
+        "signals": ["PHASE6_SPECS_CREATED"],
+        "next_activation": "TEST_STRATEGY_V1"
+      },
+      "priority": 6,
+      "note": "Phase 6: OpenSpec proposal generation"
+    },
+    {
+      "skill": "test-strategy",
+      "activation_code": "TEST_STRATEGY_V1",
+      "phase": 6.1,
+      "trigger_conditions": {
+        "user_patterns": [
+          "test strategy",
+          "test plan",
+          "TDD",
+          "test coverage",
+          "write tests",
+          "testing approach"
+        ],
+        "file_patterns": [".openspec/proposals", "*.proposal.md"],
+        "signals_detected": ["PHASE6_SPECS_CREATED"],
+        "phase_state": "specs_created"
+      },
+      "outputs": {
+        "signals": ["TEST_STRATEGY_COMPLETE"],
+        "next_activation": "TDD_IMPLEMENTER_V1"
+      },
+      "priority": 6.1,
+      "note": "Phase 6.1: Test strategy and skeleton generation"
+    },
+    {
+      "skill": "tdd-implementer",
+      "activation_code": "TDD_IMPLEMENTER_V1",
+      "phase": 7,
+      "trigger_conditions": {
+        "user_patterns": [
+          "start implementation",
+          "begin implementation",
+          "write code",
+          "TDD cycle",
+          "red green refactor",
+          "start coding",
+          "build feature",
+          "implement task",
+          "implement feature"
+        ],
+        "resume_patterns": [
+          "resume implementation",
+          "continue implementation",
+          "continue coding",
+          "pick up where we left off",
+          "resume TDD",
+          "continue building"
+        ],
+        "signals_detected": ["TEST_STRATEGY_COMPLETE", "CODE_REVIEW_REJECTED"],
+        "phase_state": "ready_for_implementation"
+      },
+      "outputs": {
+        "files": ["src/**", "tests/**"],
+        "signals": ["PHASE7_COMPLETE"],
+        "next_activation": "CODE_REVIEW_GATE_V1"
+      },
+      "priority": 7,
+      "supports_resume": true,
+      "state_file": ".claude/implementation-state.json",
+      "note": "Phase 7: TDD cycle with RED-GREEN-REFACTOR-VERIFY. Supports resume after interruption or code review rejection."
+    },
+    {
+      "skill": "code-review-gate",
+      "activation_code": "CODE_REVIEW_GATE_V1",
+      "phase": 8,
+      "trigger_conditions": {
+        "user_patterns": [
+          "review code",
+          "code review",
+          "check my implementation",
+          "review implementation"
+        ],
+        "signals_detected": ["PHASE7_COMPLETE"],
+        "phase_state": "implementation_complete",
+        "auto_trigger_on": {
+          "security_sensitive_paths": ["src/auth/", "src/security/", "src/crypto/", "api/", "services/"],
+          "high_complexity_threshold": 15,
+          "file_changes_threshold": 10,
+          "lines_changed_threshold": 500
+        }
+      },
+      "outputs": {
+        "files": [".claude/reports/code-review-report.json"],
+        "signals": ["CODE_REVIEW_APPROVED", "CODE_REVIEW_REJECTED"],
+        "next_activation": "INTEGRATION_VALIDATOR_V1"
+      },
+      "priority": 8,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 8: Human code review gate for security-sensitive, high-complexity, or large changes"
+    },
+    {
+      "skill": "integration-validator",
+      "activation_code": "INTEGRATION_VALIDATOR_V1",
+      "phase": 9,
+      "trigger_conditions": {
+        "user_patterns": [
+          "integration testing",
+          "integration points",
+          "system integration",
+          "component integration",
+          "run integration tests",
+          "test integrations"
+        ],
+        "file_patterns": ["architecture.md", "ARCHITECTURE.md"],
+        "signals_detected": ["CODE_REVIEW_APPROVED", "PHASE7_COMPLETE"],
+        "phase_state": "implementation_complete"
+      },
+      "outputs": {
+        "signals": ["PHASE9_COMPLETE"],
+        "next_activation": "E2E_VALIDATOR_V1"
+      },
+      "priority": 9,
+      "note": "Phase 9: Component integration validation"
+    },
+    {
+      "skill": "e2e-validator",
+      "activation_code": "E2E_VALIDATOR_V1",
+      "phase": 10,
+      "trigger_conditions": {
+        "user_patterns": [
+          "e2e testing",
+          "end-to-end testing",
+          "end to end",
+          "user workflows",
+          "workflow testing",
+          "visual testing",
+          "run e2e tests"
+        ],
+        "signals_detected": ["PHASE9_COMPLETE"],
+        "phase_state": "integration_complete"
+      },
+      "outputs": {
+        "signals": ["PHASE10_COMPLETE"],
+        "next_activation": "DEPLOYMENT_ORCHESTRATOR_V1"
+      },
+      "priority": 10,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 10: GO/NO-GO decision for E2E and visual tests"
+    },
+    {
+      "skill": "deployment-orchestrator",
+      "activation_code": "DEPLOYMENT_ORCHESTRATOR_V1",
+      "phase": 11,
+      "trigger_conditions": {
+        "user_patterns": [
+          "deploy to production",
+          "production deployment",
+          "production ready",
+          "deployment",
+          "go live",
+          "ship it",
+          "release to production"
+        ],
+        "signals_detected": ["PHASE10_COMPLETE"],
+        "phase_state": "ready_for_deployment"
+      },
+      "outputs": {
+        "signals": ["PHASE11_COMPLETE", "DEPLOYED_TO_PRODUCTION", "DEPLOYMENT_FAILED"],
+        "next_activation_on_failure": "DEPLOYMENT_ROLLBACK_V1"
+      },
+      "priority": 11,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Phase 11: Final deployment approval gate"
+    },
+    {
+      "skill": "deployment-rollback",
+      "activation_code": "DEPLOYMENT_ROLLBACK_V1",
+      "phase": 12,
+      "trigger_conditions": {
+        "user_patterns": [
+          "rollback",
+          "revert deployment",
+          "undo deployment",
+          "deployment failed",
+          "rollback to previous"
+        ],
+        "signals_detected": ["DEPLOYMENT_FAILED"],
+        "phase_state": "deployment_failed"
+      },
+      "outputs": {
+        "signals": ["ROLLBACK_COMPLETE", "ROLLBACK_FAILED", "MANUAL_INTERVENTION_REQUIRED"],
+        "next_activation": "TDD_IMPLEMENTER_V1"
+      },
+      "priority": 12,
+      "interactive": true,
+      "requires_human": false,
+      "note": "Phase 12: Automatic rollback on deployment failure, returns to Phase 7 for fixes"
+    },
+    {
+      "skill": "plan-guardian",
+      "activation_code": "PLAN_GUARDIAN_V1",
+      "phase": "all",
+      "trigger_conditions": {
+        "user_patterns": [
+          "enable plan guardian",
+          "start drift monitoring",
+          "watch for drift",
+          "monitor plan alignment"
+        ],
+        "signals_detected": ["PIPELINE_STARTED"],
+        "auto_start": true
+      },
+      "outputs": {
+        "files": [".claude/plan-digest.json", ".claude/guardian-log.jsonl"],
+        "signals": ["GUARDIAN_STARTED", "GUARDIAN_WARN", "GUARDIAN_DRIFT", "GUARDIAN_HALT"]
+      },
+      "priority": 0,
+      "background": true,
+      "sampling_rate": {
+        "default": 5,
+        "high_sensitivity_phases": [7]
+      },
+      "thresholds": {
+        "notice": 0.8,
+        "warn": 0.6,
+        "drift": 0.4,
+        "halt": 0.2
+      },
+      "note": "Background monitoring agent that runs alongside all phases to detect drift from plan"
+    },
+    {
+      "skill": "web-researcher",
+      "activation_code": "WEB_RESEARCHER_V1",
+      "phase": [1, 2],
+      "trigger_conditions": {
+        "user_patterns": [
+          "research competitors",
+          "find similar products",
+          "market research",
+          "what else exists",
+          "competitor analysis",
+          "technical research",
+          "how do others solve this",
+          "research the market",
+          "find alternatives"
+        ],
+        "auto_start": false
+      },
+      "outputs": {
+        "files": [".research/findings.json", ".research/*-summary.md"],
+        "signals": ["RESEARCH_COMPLETE", "RESEARCH_INTEGRATED"]
+      },
+      "priority": 1,
+      "optional": true,
+      "uses_builtin_tools": ["WebSearch", "WebFetch"],
+      "research_modes": ["competitor", "technical", "market"],
+      "prd_sections": [3, 5, 8],
+      "guardian_penalty": -0.15,
+      "note": "Optional web research during Ideation/Discovery. Uses built-in WebSearch/WebFetch. User-triggered only."
+    },
+    {
+      "skill": "agent-provisioner",
+      "activation_code": "AGENT_PROVISIONER_V1",
+      "phase": "any",
+      "trigger_conditions": {
+        "user_patterns": [
+          "create new agent",
+          "provision agent",
+          "new agent for",
+          "agent provisioner"
+        ]
+      },
+      "outputs": {
+        "files": [".claude/agents/custom/*.md"],
+        "signals": ["AGENT_PROVISIONED"]
+      },
+      "priority": 0,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Mandatory workflow for creating new agents with proper standards enforcement."
+    },
+    {
+      "skill": "agent-pr-reviewer",
+      "activation_code": "AGENT_PR_REVIEWER_V1",
+      "phase": "any",
+      "trigger_conditions": {
+        "user_patterns": [
+          "review agent pr",
+          "agent pr review",
+          "review agent changes"
+        ]
+      },
+      "outputs": {
+        "files": [".claude/reports/pr-review-*.md"],
+        "signals": ["PR_REVIEWED"]
+      },
+      "priority": 0,
+      "interactive": true,
+      "requires_human": true,
+      "note": "Evaluates PRs containing agent changes for quality and compliance."
+    },
+    {
+      "skill": "implementation-verifier",
+      "activation_code": "IMPLEMENTATION_VERIFIER_V1",
+      "phase": 7,
+      "trigger_conditions": {
+        "signals_detected": ["PHASE7_COMPLETE"],
+        "phase_state": "implementation_complete"
+      },
+      "outputs": {
+        "files": [".claude/reports/verification-report.json"],
+        "signals": ["IMPLEMENTATION_VERIFIED", "IMPLEMENTATION_NONCOMPLIANT"]
+      },
+      "priority": 7.5,
+      "note": "Verifies implementation matches PRD requirements without substitutions."
+    },
+    {
+      "skill": "infrastructure-validator",
+      "activation_code": "INFRASTRUCTURE_VALIDATOR_V1",
+      "phase": 11,
+      "trigger_conditions": {
+        "user_patterns": [
+          "validate infrastructure",
+          "check infrastructure",
+          "infrastructure ready"
+        ],
+        "phase_state": "pre_deployment"
+      },
+      "outputs": {
+        "signals": ["INFRASTRUCTURE_VALIDATED", "INFRASTRUCTURE_FAILED"]
+      },
+      "priority": 11,
+      "note": "Validates and starts infrastructure components before deployment."
+    },
+    {
+      "skill": "mock-detector",
+      "activation_code": "MOCK_DETECTOR_V1",
+      "phase": [7, 9, 10],
+      "trigger_conditions": {
+        "auto_trigger_on": "code_changes",
+        "file_patterns": ["src/**/*.ts", "src/**/*.py", "src/**/*.js"]
+      },
+      "outputs": {
+        "signals": ["MOCKS_DETECTED", "CODE_CLEAN"]
+      },
+      "priority": 7.1,
+      "note": "Detects and prevents mock implementations in operational code."
+    },
+    {
+      "skill": "prd-compliance-validator",
+      "activation_code": "PRD_COMPLIANCE_VALIDATOR_V1",
+      "phase": 7,
+      "trigger_conditions": {
+        "signals_detected": ["PHASE7_COMPLETE"],
+        "phase_state": "implementation_complete"
+      },
+      "outputs": {
+        "files": [".claude/reports/prd-compliance-report.json"],
+        "signals": ["PRD_COMPLIANT", "PRD_NONCOMPLIANT"]
+      },
+      "priority": 7.6,
+      "note": "Generic validation ensuring implementation matches PRD requirements."
+    },
+    {
+      "skill": "traceability",
+      "activation_code": "TRACEABILITY_V1",
+      "phase": "any",
+      "trigger_conditions": {
+        "user_patterns": [
+          "trace requirements",
+          "traceability matrix",
+          "requirement coverage",
+          "find orphans",
+          "impact analysis"
+        ]
+      },
+      "outputs": {
+        "files": [".claude/traceability/matrix.json"],
+        "signals": ["TRACEABILITY_UPDATED"]
+      },
+      "priority": 0,
+      "interactive": true,
+      "note": "Manages requirement traceability from REQ → US → TASK → SPEC → CODE → TEST."
+    }
+  ],
+  "phase_transitions": {
+    "IDEATION_COMPLETE": {
+      "next_activation": "PHASE2_DISCOVERY_V1",
+      "auto_trigger": true,
+      "requires_user_confirmation": true,
+      "delay_seconds": 2,
+      "note": "Phase 1 complete. Proceed to Phase 2 (Discovery) to define requirements."
+    },
+    "COMPONENT_MODE_ENABLED": {
+      "pipeline_config": {
+        "mode": "component",
+        "skip_phases": [10, 11, 12],
+        "end_phase": 9
+      },
+      "note": "Component mode: pipeline ends at Phase 9 (Integration Testing)"
+    },
+    "PHASE2_COMPLETE": {
+      "next_activation": "PRD_VALIDATOR_V2",
+      "auto_trigger": true,
+      "requires_user_confirmation": false,
+      "delay_seconds": 2,
+      "note": "Phase 2 (Discovery) complete. Proceed to Phase 3 (PRD Validation)."
+    },
+    "PIPELINE_STARTED": {
+      "next_activation": "PRD_VALIDATOR_V2",
+      "auto_trigger": true,
+      "delay_seconds": 1,
+      "note": "Pipeline started. Begin Phase 3 (PRD Validation)."
+    },
+    "PRD_VALIDATED": {
+      "next_activation": "PRD_AUDIT_V1",
+      "auto_trigger": true,
+      "requires_human_review": true,
+      "delay_seconds": 1,
+      "note": "GATE 1: User approves PRD validation. Proceed to Phase 4 (PRD Audit)."
+    },
+    "PRD_AUDIT_COMPLETE": {
+      "next_activation": "PRD_TO_TASKS_V1",
+      "auto_trigger": true,
+      "requires_human_review": true,
+      "delay_seconds": 2,
+      "note": "GATE 2: User approves audit findings. Proceed to Phase 5 (Task Decomposition)."
+    },
+    "PHASE5_START": {
+      "next_activation": "TASK_REVIEW_GATE_V1",
+      "auto_trigger": false,
+      "delay_seconds": 1,
+      "note": "Pauses for human review of generated tasks."
+    },
+    "TASKS_GENERATED": {
+      "next_activation": "TASK_REVIEW_GATE_V1",
+      "auto_trigger": true,
+      "requires_human_review": true,
+      "delay_seconds": 1,
+      "note": "GATE 3: User approves task breakdown."
+    },
+    "TASKS_APPROVED": {
+      "next_activation": "COUPLING_ANALYSIS_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2,
+      "note": "After approval, Phases 6-7 run autonomously."
+    },
+    "COUPLING_ANALYZED": {
+      "next_activation": "TASK_DECOMPOSER_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2
+    },
+    "PHASE5_COMPLETE": {
+      "next_activation": "AGENT_SELECTOR_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2,
+      "note": "Phase 5 complete. Select agents before specification."
+    },
+    "AGENTS_CONFIGURED": {
+      "next_activation": "SPEC_GEN_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2,
+      "note": "Agents configured. Proceed to Phase 6 (Specification)."
+    },
+    "PHASE6_SPECS_CREATED": {
+      "next_activation": "TEST_STRATEGY_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2
+    },
+    "TEST_STRATEGY_COMPLETE": {
+      "next_activation": "TDD_IMPLEMENTER_V1",
+      "auto_trigger": true,
+      "requires_user_confirmation": false,
+      "delay_seconds": 2,
+      "note": "Test strategy complete. Proceed to Phase 7 (TDD Implementation)."
+    },
+    "PHASE7_COMPLETE": {
+      "next_activation": "CODE_REVIEW_GATE_V1",
+      "auto_trigger": true,
+      "requires_human_review": true,
+      "delay_seconds": 2,
+      "note": "GATE 4: Code review for security/complexity/size triggers."
+    },
+    "CODE_REVIEW_APPROVED": {
+      "next_activation": "INTEGRATION_VALIDATOR_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2,
+      "note": "Code review passed. Proceed to Phase 9 (Integration Testing)."
+    },
+    "CODE_REVIEW_REJECTED": {
+      "next_activation": "TDD_IMPLEMENTER_V1",
+      "auto_trigger": false,
+      "delay_seconds": 1,
+      "note": "Code review rejected. Return to Phase 7 for fixes."
+    },
+    "PHASE9_COMPLETE": {
+      "next_activation": "E2E_VALIDATOR_V1",
+      "auto_trigger": true,
+      "delay_seconds": 2,
+      "note": "Phase 9 complete. Proceed to Phase 10 (E2E Testing)."
+    },
+    "PHASE10_COMPLETE": {
+      "next_activation": "DEPLOYMENT_ORCHESTRATOR_V1",
+      "auto_trigger": true,
+      "requires_human_review": true,
+      "delay_seconds": 2,
+      "note": "GATE 5: GO/NO-GO decision after E2E/visual tests."
+    },
+    "PHASE11_COMPLETE": {
+      "auto_trigger": false,
+      "note": "GATE 6: Production deployment complete."
+    },
+    "DEPLOYMENT_FAILED": {
+      "next_activation": "DEPLOYMENT_ROLLBACK_V1",
+      "auto_trigger": true,
+      "requires_human_review": false,
+      "delay_seconds": 5,
+      "note": "Automatic rollback triggered. Proceed to Phase 12."
+    },
+    "ROLLBACK_COMPLETE": {
+      "next_activation": "TDD_IMPLEMENTER_V1",
+      "auto_trigger": false,
+      "requires_human_review": true,
+      "delay_seconds": 2,
+      "note": "Rollback complete. Return to Phase 7 for fixes."
+    },
+    "ROLLBACK_FAILED": {
+      "auto_trigger": false,
+      "requires_human_review": true,
+      "note": "ESCALATION: Rollback failed, manual intervention required."
+    },
+    "PRD_AUDIT_BLOCKED": {
+      "next_activation": "PRD_VALIDATOR_V2",
+      "auto_trigger": false,
+      "requires_human_review": true,
+      "delay_seconds": 2,
+      "recovery_action": "return_to_validation",
+      "note": "ERROR RECOVERY: Return to Phase 3 to fix PRD."
+    },
+    "PRD_VALIDATION_FAILED": {
+      "next_activation": "PHASE2_DISCOVERY_V1",
+      "auto_trigger": false,
+      "requires_human_review": true,
+      "delay_seconds": 2,
+      "recovery_action": "return_to_discovery",
+      "note": "ERROR RECOVERY: Return to Phase 2 to fix requirements."
+    },
+    "SKILL_FAILURE": {
+      "auto_trigger": false,
+      "requires_human_review": true,
+      "recovery_action": "retry_or_manual",
+      "max_retries": 3,
+      "note": "ERROR RECOVERY: Skill failed. Retry or manual intervention."
+    },
+    "SKIP_COUPLING_ANALYSIS": {
+      "next_activation": "TASK_DECOMPOSER_V1",
+      "auto_trigger": true,
+      "delay_seconds": 1,
+      "note": "Phase 5.2 skipped (quick mode or explicit skip)."
+    },
+    "GUARDIAN_WARN": {
+      "auto_trigger": false,
+      "inject_message": true,
+      "note": "Plan Guardian detected potential drift - warning injected to active agent"
+    },
+    "GUARDIAN_DRIFT": {
+      "auto_trigger": false,
+      "pause_execution": true,
+      "require_acknowledgment": true,
+      "note": "Plan Guardian detected significant drift - execution paused for acknowledgment"
+    },
+    "GUARDIAN_HALT": {
+      "auto_trigger": false,
+      "halt_execution": true,
+      "requires_human_review": true,
+      "note": "Plan Guardian detected critical drift - human review required"
+    },
+    "GUARDIAN_ACKNOWLEDGED": {
+      "resume_execution": true,
+      "log_deviation": true,
+      "note": "Agent acknowledged drift and provided justification"
+    }
+  },
+  "error_recovery": {
+    "max_retries": 3,
+    "retry_delay_seconds": 5,
+    "fallback_to_manual": true,
+    "error_signals": [
+      "PHASE_ERROR",
+      "SKILL_FAILURE",
+      "PRD_VALIDATION_FAILED",
+      "PRD_AUDIT_BLOCKED",
+      "CODE_REVIEW_REJECTED",
+      "DEPLOYMENT_FAILED",
+      "ROLLBACK_FAILED",
+      "MANUAL_INTERVENTION_REQUIRED",
+      "GUARDIAN_HALT",
+      "TEST_SUITE_FAILED",
+      "BUILD_FAILED",
+      "INTEGRATION_TESTS_FAILED",
+      "E2E_TESTS_FAILED",
+      "AGENT_FAILURE",
+      "STATE_CORRUPTED",
+      "CHECKPOINT_FAILED"
+    ],
+    "recovery_paths": {
+      "PRD_VALIDATION_FAILED": "Return to Phase 2 (Discovery)",
+      "PRD_AUDIT_BLOCKED": "Return to Phase 3 (Validation)",
+      "CODE_REVIEW_REJECTED": "Return to Phase 7 (Implementation)",
+      "DEPLOYMENT_FAILED": "Auto-trigger Phase 12 (Rollback)",
+      "GUARDIAN_HALT": "Escalate to human - critical plan drift detected",
+      "ROLLBACK_FAILED": "Escalate to human intervention"
+    }
+  },
+  "notes": {
+    "version": "6.0 - Agent-First Architecture",
+    "version_history": {
+      "4.0": "10-Phase Pipeline with Ideation and Enhanced Discovery",
+      "4.1": "Trigger robustness: specific triggers, resume support, error recovery signals",
+      "5.0": "Renumbered phases 1-12, eliminated negative numbers and confusing decimals",
+      "6.0": "Agent-first architecture: agents execute phases, skills are playbooks, PhD-experts can be invented"
+    },
+    "agent_first_philosophy": {
+      "principle": "Agents execute phases, humans select agents at boundaries",
+      "pre_phase_gate": "Select executor agents before phase begins",
+      "post_phase_gate": "Select auditor agents after phase completes",
+      "phd_experts": "Create world-class specialist agents when pool is insufficient",
+      "flow": "PRE_GATE → EXECUTORS_RUN → POST_GATE → AUDITORS_VERIFY → NEXT_PRE_GATE"
+    },
+    "phase_mapping": {
+      "old_to_new": {
+        "-1": 1, "0": 2, "1": 3, "2": 4, "3": 5, "3.2": 5.1, "3.5": 5.2,
+        "4": 6, "4.5": 6.1, "5": 7, "5.5": 8, "6": 9, "7": 10, "8": 11, "8.5": 12
+      }
+    },
+    "activation_mode": "Codeword-based activation using unique identifiers",
+    "signal_flow": "Each skill emits signals that trigger next phase automatically",
+    "human_gates": "SIX approval gates: PRD Validation (3), PRD Audit (4), Task Breakdown (5), Code Review (8), E2E GO/NO-GO (10), Deployment (11)",
+    "priority": "Lower number = higher priority",
+    "auto_trigger": "Phases 6-7 are fully autonomous after Gate 3 approval",
+    "phase_structure": {
+      "phase_1": "Ideation - Blue-sky exploration, vision, problem space (optional)",
+      "phase_2": "Discovery - 9-stage PRD creation including User Discovery, Strategic Alignment",
+      "phase_3": "PRD Validation - 19-section schema, layers, interfaces, EARS format",
+      "phase_4": "PRD Audit - 90-dimension quality assessment",
+      "phase_5": "Task Decomposition - PRD to tasks, complexity analysis, subtasks",
+      "phase_5.1": "Task Review Gate - Human approval of task breakdown",
+      "phase_5.2": "Coupling Analysis - Optional parallel task identification",
+      "phase_6": "Specification - OpenSpec proposals",
+      "phase_6.1": "Test Strategy - Test planning and skeleton generation",
+      "phase_7": "TDD Implementation - RED-GREEN-REFACTOR-VERIFY",
+      "phase_8": "Code Review - Human review for security/complexity/size",
+      "phase_9": "Integration Testing - Component integration validation",
+      "phase_10": "E2E Testing - User workflow and visual validation",
+      "phase_11": "Deployment - Staged rollout with approval",
+      "phase_12": "Rollback - Automatic recovery on deployment failure"
+    },
+    "discovery_modes": {
+      "full": "Complete 9-stage discovery (45-120 min)",
+      "quick": "Rapid Y/N questions (5-10 min)",
+      "component": "Quick mode + skips deployment phases"
+    },
+    "pipeline_modes": {
+      "full": "Phases 1-12 - complete product development",
+      "component": "Phases 1-9 - skips E2E and deployment (handled elsewhere)",
+      "library": "Phases 2,3,5,7,9 - minimal process for reusable libraries",
+      "prototype": "Phases 2,5,7 only - fast iteration, not production-ready",
+      "microservice": "Phases 2-10 - skips deployment (container orchestrator handles it)"
+    },
+    "workflow": "Ideation(1) → Discovery(2) → PRD Validation(3) → GATE → PRD Audit(4) → GATE → Task Decomposition(5) → GATE → Spec(6) → TDD(7) → Code Review(8) → GATE → Integration(9) → E2E(10) → GATE → Deployment(11) → GATE"
+  }
+}

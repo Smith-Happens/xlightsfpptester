@@ -1,0 +1,58 @@
+{
+  "$schema": "../.claude/pipeline-state.schema.json",
+  "schema_version": "1.0.0",
+  "project": {
+    "name": "{{PROJECT_NAME}}",
+    "prd": "docs/PRD.md",
+    "started": "{{CREATION_TIMESTAMP}}",
+    "repository": "{{GIT_REMOTE_URL}}"
+  },
+  "current_phase": {
+    "number": 1,
+    "name": "Ideation",
+    "started": "{{CREATION_TIMESTAMP}}",
+    "orchestrator": "phase-1-2-orchestrator",
+    "status": "not_started",
+    "current_task": null
+  },
+  "agent_roster": {
+    "executors": [],
+    "auditors": [],
+    "background": [],
+    "added_mid_phase": []
+  },
+  "phase_history": [],
+  "activity_log": [
+    {
+      "timestamp": "{{CREATION_TIMESTAMP}}",
+      "type": "phase_change",
+      "title": "Pipeline initialized",
+      "detail": "Development pipeline started at Phase 1 (Ideation)",
+      "agents": [],
+      "phase": 1
+    }
+  ],
+  "cross_phase_context": {
+    "tech_stack": [],
+    "key_decisions": [],
+    "risks_identified": [],
+    "constraints": []
+  },
+  "drift_history": [],
+  "dashboard_last_updated": "{{CREATION_TIMESTAMP}}",
+  "session_tracking": {
+    "current_session": {
+      "id": "{{SESSION_ID}}",
+      "started": "{{CREATION_TIMESTAMP}}",
+      "phase_at_start": 1,
+      "context_tokens_estimated": 0
+    },
+    "session_history": [],
+    "recommended_boundary": {
+      "next_boundary_phase": 2,
+      "reason": "human_gate",
+      "context_warning": false
+    }
+  },
+  "checkpoints": []
+}

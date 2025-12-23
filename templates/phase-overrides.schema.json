@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "phase-overrides.schema.json",
+  "title": "Phase Overrides Configuration",
+  "description": "Allows marking phases as externally completed or skipped for modular development scenarios.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string",
+      "description": "Why overrides are configured for this project"
+    },
+    "externally_completed": {
+      "type": "object",
+      "description": "Phases completed outside this pipeline instance",
+      "patternProperties": {
+        "^phase_([1-9]|1[0-2])$": {
+          "oneOf": [
+            {"type": "boolean"},
+            {
+              "type": "string",
+              "enum": ["full", "partial", "skip"]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "skip_reason": {
+      "type": "object",
+      "description": "Justification for each override (required for audit trail)",
+      "patternProperties": {
+        "^phase_([1-9]|1[0-2])$": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "completed_externally_at": {
+      "type": "object",
+      "description": "Timestamp when work was completed externally",
+      "patternProperties": {
+        "^phase_([1-9]|1[0-2])$": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "external_artifacts": {
+      "type": "object",
+      "description": "References to externally-produced artifacts",
+      "patternProperties": {
+        "^phase_([1-9]|1[0-2])$": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "path": {"type": "string"},
+              "produced_by": {"type": "string", "description": "Who/what produced this"},
+              "verified": {"type": "boolean"}
+            },
+            "required": ["name", "path"]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "entry_point": {
+      "type": "object",
+      "description": "Where this pipeline instance should start",
+      "properties": {
+        "phase": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["fresh", "enhance", "validate_only"],
+          "description": "How to handle existing artifacts at entry point"
+        },
+        "prerequisites_verified": {
+          "type": "boolean",
+          "description": "Human has verified prerequisites from skipped phases"
+        }
+      }
+    },
+    "human_acknowledgment": {
+      "type": "object",
+      "description": "Record of human approval for overrides",
+      "properties": {
+        "acknowledged": {"type": "boolean"},
+        "acknowledged_at": {"type": "string", "format": "date-time"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

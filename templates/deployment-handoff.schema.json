@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "deployment-handoff.schema.json",
+  "title": "Deployment Handoff Protocol",
+  "description": "Defines how a completed module is handed off for integration into a larger infrastructure.",
+  "type": "object",
+  "required": ["version", "source", "target"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "source": {
+      "type": "object",
+      "description": "This module (the source of the handoff)",
+      "required": ["module_name", "prd_id"],
+      "properties": {
+        "module_name": {"type": "string"},
+        "prd_id": {"type": "string", "pattern": "^PRD-\\d{3,}$"},
+        "version": {"type": "string"},
+        "repo": {"type": "string"},
+        "branch": {"type": "string", "default": "main"},
+        "commit": {"type": "string", "description": "Specific commit hash for handoff"}
+      }
+    },
+    "target": {
+      "type": "object",
+      "description": "The infrastructure receiving this module",
+      "required": ["system_name"],
+      "properties": {
+        "system_name": {"type": "string"},
+        "prd_id": {"type": "string", "pattern": "^PRD-\\d{3,}$"},
+        "repo": {"type": "string"},
+        "integration_branch": {
+          "type": "string",
+          "description": "Branch to create for integration (e.g., feature/integrate-auth-module)"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "What gets copied/deployed to target",
+      "items": {
+        "type": "object",
+        "required": ["source_path", "destination_path"],
+        "properties": {
+          "source_path": {
+            "type": "string",
+            "description": "Path in source repo (supports globs)"
+          },
+          "destination_path": {
+            "type": "string",
+            "description": "Path in target repo"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["code", "config", "types", "docs", "assets"],
+            "default": "code"
+          },
+          "transform": {
+            "type": "string",
+            "description": "Optional transformation command"
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "description": "Validation steps before handoff is complete",
+      "properties": {
+        "pre_handoff": {
+          "type": "array",
+          "description": "Run in source repo before handoff",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "command": {"type": "string"},
+              "required": {"type": "boolean", "default": true}
+            }
+          }
+        },
+        "post_handoff": {
+          "type": "array",
+          "description": "Run in target repo after handoff",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "command": {"type": "string"},
+              "required": {"type": "boolean", "default": true}
+            }
+          }
+        }
+      }
+    },
+    "interface_verification": {
+      "type": "object",
+      "description": "Verify interface contracts are satisfied",
+      "properties": {
+        "imports_satisfied": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string"},
+              "provider": {"type": "string"},
+              "version_required": {"type": "string"},
+              "version_available": {"type": "string"}
+            }
+          }
+        },
+        "exports_registered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string"},
+              "version": {"type": "string"},
+              "registered_in": {"type": "string", "description": "Where interface is registered"}
+            }
+          }
+        }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "description": "How to rollback if handoff fails",
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "enum": ["git-revert", "branch-delete", "manual"],
+          "default": "git-revert"
+        },
+        "commands": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "notifications": {
+      "type": "array",
+      "description": "Who to notify on handoff completion",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {"type": "string", "enum": ["slack", "email", "github-issue"]},
+          "target": {"type": "string"},
+          "on": {"type": "string", "enum": ["success", "failure", "both"], "default": "both"}
+        }
+      }
+    }
+  }
+}

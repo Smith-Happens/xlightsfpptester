@@ -1,0 +1,245 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dev-System Agent Definition Schema",
+  "description": "Schema for context-optimized agent definitions compatible with Claude Code sub-agents",
+  "version": "1.0.0",
+
+  "type": "object",
+  "required": ["frontmatter", "system_prompt"],
+
+  "properties": {
+    "frontmatter": {
+      "type": "object",
+      "description": "YAML frontmatter metadata (not injected to model context)",
+      "required": ["name", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Unique identifier using lowercase letters and hyphens"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "When/why to invoke. Include PROACTIVELY for auto-delegation"
+        },
+        "model": {
+          "type": "string",
+          "enum": ["opus", "sonnet", "haiku", "inherit"],
+          "default": "sonnet",
+          "description": "Model selection. Use opus for PhD-grade, sonnet for experts, haiku for focused tasks"
+        },
+        "tools": {
+          "type": "string",
+          "description": "Comma-separated list of allowed tools. Omit to inherit all",
+          "examples": ["Read, Grep, Glob, Bash", "Read, Write, Edit, Bash"]
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["focused", "expert", "phd"],
+          "description": "Context budget tier: focused (~500 tokens), expert (~1500), phd (~3000)"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["executor", "auditor", "advisor"],
+          "description": "Primary role in pipeline"
+        },
+        "phase_affinity": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "description": "Phases where this agent is most effective"
+        },
+        "proactive_triggers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "File patterns that auto-invoke this agent"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Semantic version"
+        }
+      }
+    },
+
+    "system_prompt": {
+      "type": "object",
+      "description": "Structured system prompt components",
+      "required": ["identity", "critical_instructions"],
+      "properties": {
+        "identity": {
+          "type": "object",
+          "description": "Core persona (~50-100 tokens). ALWAYS injected.",
+          "required": ["persona", "lens"],
+          "properties": {
+            "persona": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Who you are, 1-2 sentences"
+            },
+            "lens": {
+              "type": "string",
+              "maxLength": 150,
+              "description": "How you interpret all inputs"
+            },
+            "vocabulary": {
+              "type": "array",
+              "items": { "type": "string" },
+              "maxItems": 10,
+              "description": "Domain terms that calibrate language use"
+            }
+          }
+        },
+
+        "critical_instructions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 3,
+          "maxItems": 10,
+          "description": "Non-negotiable behaviors. ALWAYS injected."
+        },
+
+        "anti_patterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "maxItems": 5,
+          "description": "Explicit failure modes to avoid. ALWAYS injected."
+        },
+
+        "specializations": {
+          "type": "array",
+          "description": "Deep domain knowledge areas. For expert/phd tiers.",
+          "items": {
+            "type": "object",
+            "required": ["area", "knowledge"],
+            "properties": {
+              "area": {
+                "type": "string",
+                "description": "Specialization name"
+              },
+              "knowledge": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Specific knowledge points"
+              }
+            }
+          }
+        },
+
+        "knowledge_sources": {
+          "type": "object",
+          "description": "Grounding sources for authoritative reference",
+          "properties": {
+            "reference_urls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "format": "uri" },
+                  "purpose": { "type": "string" }
+                }
+              },
+              "description": "URLs for WebFetch when grounding needed"
+            },
+            "mcp_servers": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "MCP server names for GraphRAG queries"
+            },
+            "local_paths": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Local file paths for domain knowledge"
+            }
+          }
+        },
+
+        "output_constraints": {
+          "type": "object",
+          "description": "Shape of deliverables",
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": ["prose", "structured", "json", "markdown", "code"],
+              "description": "Primary output format"
+            },
+            "required_sections": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Sections that must appear in output"
+            },
+            "length": {
+              "type": "string",
+              "enum": ["brief", "moderate", "comprehensive"],
+              "description": "Expected output length"
+            }
+          }
+        },
+
+        "collaboration": {
+          "type": "object",
+          "description": "Multi-agent coordination patterns",
+          "properties": {
+            "dispatches_to": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Agents this one delegates to"
+            },
+            "receives_from": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Agents that delegate to this one"
+            },
+            "escalates_to": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Agents for escalation scenarios"
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "tier_guidelines": {
+      "focused": {
+        "token_budget": 500,
+        "instruction_count": "5-10",
+        "use_case": "Well-defined, bounded tasks",
+        "examples": ["code-reviewer", "test-runner", "linter"]
+      },
+      "expert": {
+        "token_budget": 1500,
+        "instruction_count": "15-20",
+        "use_case": "Specialized domain work",
+        "examples": ["security-auditor", "rust-pro", "kubernetes-expert"]
+      },
+      "phd": {
+        "token_budget": 3000,
+        "instruction_count": "25-35",
+        "use_case": "Deep, complex domain work requiring research-level expertise",
+        "examples": ["custom specialists created via agent-inventor"]
+      }
+    },
+
+    "tool_profiles": {
+      "read_only": {
+        "tools": "Read, Grep, Glob",
+        "use_case": "Analysis, code review, understanding"
+      },
+      "read_execute": {
+        "tools": "Read, Grep, Glob, Bash",
+        "use_case": "Analysis with command execution (tests, builds)"
+      },
+      "full_write": {
+        "tools": "Read, Write, Edit, Grep, Glob, Bash",
+        "use_case": "Implementation, modification, creation"
+      },
+      "research": {
+        "tools": "Read, Grep, Glob, WebSearch, WebFetch",
+        "use_case": "Research, discovery, documentation"
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "agent": "bluetooth-expert",
+  "file": "agents/-03-agents/network-infrastructure/wireless-protocols/bluetooth-expert.md",
+  "created": "2025-12-22T12:25:34Z",
+  "curated": "2025-12-22T18:30:00Z",
+  "provisioned_by": "agent-provisioner-retroactive",
+  "tier": "expert",
+  "model": "sonnet",
+  "knowledge_sources": {
+    "count": 8,
+    "authority_tiers": [1, 1, 1, 1, 2, 2, 3, 3],
+    "sources": [
+      {
+        "tier": 1,
+        "name": "Bluetooth Core Specification",
+        "url": "https://www.bluetooth.com/specifications/specs/",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "GATT Specification (Core Part G)",
+        "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/generic-attribute-profile--gatt-.html",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "GATT Specification Supplement",
+        "url": "https://www.bluetooth.com/specifications/specs/gatt-specification-supplement-5/",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "Bluetooth Assigned Numbers",
+        "url": "https://www.bluetooth.com/specifications/assigned-numbers/",
+        "type": "specification"
+      },
+      {
+        "tier": 2,
+        "name": "Bluetooth Mesh Profile Specification",
+        "url": "https://www.bluetooth.com/specifications/specs/mesh-profile-1-0-1/",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 2,
+        "name": "Bluetooth Qualification & Certification",
+        "url": "https://www.bluetooth.com/develop-with-bluetooth/qualify/",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 3,
+        "name": "NIST SP 800-121r2: Guide to Bluetooth Security",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-121r2.pdf",
+        "type": "technical_reference"
+      },
+      {
+        "tier": 3,
+        "name": "Robin Heydon: Bluetooth Low Energy Developer's Handbook",
+        "type": "canonical_textbook"
+      }
+    ]
+  },
+  "curation_phases": {
+    "domain_analysis": true,
+    "tier_classification": true,
+    "knowledge_research": true,
+    "identity_design": true,
+    "instruction_authoring": true,
+    "tooling_mcp": true,
+    "validation": true
+  },
+  "curation_complete": true,
+  "notes": "Retroactively curated. Knowledge sources include Bluetooth SIG core specifications, GATT docs, mesh profile, and NIST security guide."
+}

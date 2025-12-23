@@ -1,0 +1,303 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dev-System Directory Structure",
+  "description": "Canonical directory structure for dev-system projects. Enforced by codebase-curator at phase closeout.",
+  "version": "1.0.0",
+
+  "structure": {
+    "docs": {
+      "description": "All documentation",
+      "contents": {
+        "PRD.md": {
+          "description": "Product Requirements Document",
+          "created_phase": 2,
+          "immutable_after": 4
+        },
+        "architecture": {
+          "description": "Architecture documentation",
+          "contents": {
+            "overview.md": "Architecture narrative",
+            "c4-context.dot": "C4 Context diagram (DOT format)",
+            "c4-container.dot": "C4 Container diagram (DOT format)",
+            "c4-component.dot": "C4 Component diagram (optional)",
+            "decisions": {
+              "description": "Architecture Decision Records",
+              "naming": "ADR-{NNN}-{kebab-case-title}.md",
+              "index": "index.md"
+            }
+          }
+        },
+        "api": {
+          "description": "API documentation",
+          "contents": {
+            "openapi.yaml": "OpenAPI 3.1 specification",
+            "graphql.schema": "GraphQL schema (if applicable)",
+            "postman.json": "Postman collection (optional)"
+          }
+        },
+        "compliance": {
+          "description": "Compliance requirements (PRD Section 19)",
+          "contents": {
+            "requirements.md": "Compliance requirements summary",
+            "controls-matrix.md": "Control-to-implementation mapping",
+            "evidence": {
+              "description": "Compliance evidence artifacts"
+            }
+          }
+        },
+        "guides": {
+          "description": "User and developer guides",
+          "contents": {
+            "setup.md": "Development environment setup",
+            "development.md": "Development workflow",
+            "deployment.md": "Deployment procedures",
+            "contributing.md": "Contribution guidelines"
+          }
+        }
+      }
+    },
+
+    "specs": {
+      "description": "Task specifications (OpenSpec format)",
+      "naming": "SPEC-{NNN}-{kebab-case-name}.md",
+      "index": "index.md",
+      "organization": "by-category",
+      "categories": ["auth", "database", "api", "ui", "infrastructure", "integration"]
+    },
+
+    "src": {
+      "description": "Source code",
+      "organization": "by-concern",
+      "contents": {
+        "components": {
+          "description": "UI components",
+          "naming": "PascalCase.tsx",
+          "structure": "by-feature"
+        },
+        "services": {
+          "description": "Business logic services",
+          "naming": "{feature}.service.ts",
+          "structure": "by-feature"
+        },
+        "api": {
+          "description": "API routes and handlers",
+          "contents": {
+            "routes": "Route definitions",
+            "middleware": "Middleware functions",
+            "handlers": "Request handlers"
+          }
+        },
+        "models": {
+          "description": "Data models and entities",
+          "naming": "{entity}.model.ts"
+        },
+        "repositories": {
+          "description": "Data access layer",
+          "naming": "{entity}.repository.ts"
+        },
+        "utils": {
+          "description": "Utility functions",
+          "naming": "{purpose}.utils.ts"
+        },
+        "types": {
+          "description": "TypeScript type definitions",
+          "naming": "{domain}.types.ts"
+        },
+        "config": {
+          "description": "Application configuration",
+          "naming": "{concern}.config.ts"
+        },
+        "constants": {
+          "description": "Application constants",
+          "naming": "{domain}.constants.ts"
+        },
+        "hooks": {
+          "description": "React hooks (if applicable)",
+          "naming": "use{Name}.ts"
+        },
+        "context": {
+          "description": "React context (if applicable)",
+          "naming": "{Name}Context.tsx"
+        }
+      },
+      "barrel_exports": true,
+      "index_file": "index.ts"
+    },
+
+    "tests": {
+      "description": "Test files",
+      "structure": "mirror-src",
+      "contents": {
+        "unit": {
+          "description": "Unit tests",
+          "naming": "{name}.test.ts",
+          "structure": "mirror-src"
+        },
+        "integration": {
+          "description": "Integration tests",
+          "naming": "{name}.integration.ts",
+          "structure": "by-concern"
+        },
+        "e2e": {
+          "description": "End-to-end tests",
+          "contents": {
+            "journeys": {
+              "description": "User journey tests",
+              "naming": "{journey-name}.e2e.ts"
+            },
+            "smoke": {
+              "description": "Smoke tests",
+              "naming": "{feature}.smoke.ts"
+            }
+          }
+        },
+        "fixtures": {
+          "description": "Test data and fixtures",
+          "naming": "{entity}.fixture.ts"
+        },
+        "helpers": {
+          "description": "Test utilities",
+          "naming": "{purpose}.helper.ts"
+        },
+        "mocks": {
+          "description": "Mock implementations",
+          "naming": "{service}.mock.ts"
+        }
+      }
+    },
+
+    "scripts": {
+      "description": "Build, deploy, and utility scripts",
+      "contents": {
+        "build.sh": "Build script",
+        "deploy.sh": "Deployment script",
+        "db-migrate.sh": "Database migration script",
+        "generate-types.sh": "Type generation script",
+        "seed.sh": "Database seeding script"
+      }
+    },
+
+    "config": {
+      "description": "Project configuration files",
+      "contents": {
+        "jest.config.js": "Jest configuration",
+        "tsconfig.json": "TypeScript configuration",
+        "tsconfig.build.json": "TypeScript build configuration",
+        "eslint.config.js": "ESLint configuration",
+        "prettier.config.js": "Prettier configuration",
+        "docker-compose.yml": "Docker Compose configuration",
+        "Dockerfile": "Docker build configuration"
+      }
+    },
+
+    "reports": {
+      "description": "Generated reports by phase",
+      "contents": {
+        "validation": {
+          "description": "Phase 3 validation reports"
+        },
+        "audit": {
+          "description": "Phase 4 audit reports"
+        },
+        "coverage": {
+          "description": "Phase 7 test coverage"
+        },
+        "review": {
+          "description": "Phase 8 code review findings"
+        },
+        "integration": {
+          "description": "Phase 9 integration test results"
+        },
+        "e2e": {
+          "description": "Phase 10 E2E test results"
+        },
+        "deployment": {
+          "description": "Phase 11 deployment logs"
+        }
+      }
+    },
+
+    ".phase-work": {
+      "description": "Phase-specific working files (intermediate, preserved for context)",
+      "contents": {
+        "phase-01-ideation": "Ideation working files",
+        "phase-02-discovery": "Discovery working files",
+        "phase-03-validation": "Validation working files",
+        "phase-04-audit": "Audit working files",
+        "phase-05-tasks": "Task decomposition working files",
+        "phase-06-specification": "Specification working files",
+        "phase-07-implementation": "Implementation working files",
+        "phase-08-review": "Code review working files",
+        "phase-09-integration": "Integration testing working files",
+        "phase-10-e2e": "E2E testing working files",
+        "phase-11-deployment": "Deployment working files",
+        "phase-12-rollback": "Rollback working files"
+      },
+      "rollback_behavior": "archive"
+    },
+
+    ".claude": {
+      "description": "Pipeline state (internal)",
+      "contents": {
+        "pipeline-state.json": "Current pipeline state",
+        "closeouts": {
+          "description": "Phase closeout files",
+          "naming": "phase-{NN}.yaml"
+        },
+        "archived": {
+          "description": "Rolled-back work",
+          "naming": "{timestamp}-from-phase-{N}"
+        },
+        "curator-manifest.json": "File placement tracking",
+        "curator-rules.yaml": "Project-specific curator rules"
+      }
+    }
+  },
+
+  "root_files": {
+    "README.md": "Project readme",
+    "package.json": "Node.js package manifest",
+    "package-lock.json": "Node.js lock file",
+    ".gitignore": "Git ignore rules",
+    ".env.example": "Environment variable template",
+    "LICENSE": "License file"
+  },
+
+  "naming_conventions": {
+    "files": {
+      "source": "kebab-case.ts",
+      "components": "PascalCase.tsx",
+      "tests": "{name}.test.ts",
+      "integration_tests": "{name}.integration.ts",
+      "e2e_tests": "{name}.e2e.ts",
+      "specs": "SPEC-{NNN}-{kebab-case}.md",
+      "adrs": "ADR-{NNN}-{kebab-case}.md",
+      "types": "{domain}.types.ts",
+      "utils": "{purpose}.utils.ts",
+      "services": "{feature}.service.ts",
+      "models": "{entity}.model.ts",
+      "repositories": "{entity}.repository.ts",
+      "hooks": "use{Name}.ts",
+      "context": "{Name}Context.tsx"
+    },
+    "directories": {
+      "general": "kebab-case",
+      "components": "PascalCase (matching component name)"
+    },
+    "numbering": {
+      "specs": "Sequential per category, 3 digits, padded",
+      "adrs": "Sequential global, 3 digits, padded",
+      "tasks": "Match TaskMaster IDs"
+    }
+  },
+
+  "path_aliases": {
+    "@": "src",
+    "@components": "src/components",
+    "@services": "src/services",
+    "@utils": "src/utils",
+    "@types": "src/types",
+    "@config": "src/config",
+    "@tests": "tests"
+  }
+}

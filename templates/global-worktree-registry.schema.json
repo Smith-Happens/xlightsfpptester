@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "global-worktree-registry.schema.json",
+  "title": "Global Worktree Registry",
+  "description": "Tracks worktrees across multiple repositories for coordinated modular development.",
+  "type": "object",
+  "required": ["version", "projects"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "registry_location": {
+      "type": "string",
+      "description": "Where this registry is stored (typically ~/.claude/)",
+      "default": "~/.claude/global-worktree-registry.json"
+    },
+    "projects": {
+      "type": "object",
+      "description": "All tracked projects, keyed by project name",
+      "additionalProperties": {
+        "$ref": "#/definitions/project"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "description": "Parent-child and sibling relationships between projects",
+      "items": {
+        "$ref": "#/definitions/relationship"
+      }
+    },
+    "active_coordination": {
+      "type": "object",
+      "description": "Currently coordinated work across projects",
+      "properties": {
+        "feature_name": {"type": "string"},
+        "participating_projects": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "coordination_branch": {"type": "string"},
+        "started_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  },
+  "definitions": {
+    "project": {
+      "type": "object",
+      "required": ["repo", "prd_id"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable project name"
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repository path or URL"
+        },
+        "prd_id": {
+          "type": "string",
+          "pattern": "^PRD-\\d{3,}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["infrastructure", "module", "library", "service"],
+          "default": "module"
+        },
+        "parent": {
+          "type": "string",
+          "description": "Project name of parent (for modules)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "completed", "archived"],
+          "default": "active"
+        },
+        "worktrees": {
+          "type": "object",
+          "description": "Active worktrees for this project",
+          "additionalProperties": {
+            "$ref": "#/definitions/worktree"
+          }
+        },
+        "provides": {
+          "type": "array",
+          "description": "Interfaces this project exports",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string"},
+              "version": {"type": "string"}
+            }
+          }
+        },
+        "requires": {
+          "type": "array",
+          "description": "Interfaces this project imports",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string"},
+              "from_project": {"type": "string"},
+              "version": {"type": "string"}
+            }
+          }
+        },
+        "last_activity": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "worktree": {
+      "type": "object",
+      "properties": {
+        "phase": {"type": "integer", "minimum": 1, "maximum": 12},
+        "task": {"type": "integer"},
+        "branch": {"type": "string"},
+        "path": {"type": "string"},
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed", "merged", "abandoned"]
+        },
+        "created_at": {"type": "string", "format": "date-time"},
+        "last_activity": {"type": "string", "format": "date-time"}
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["type", "from", "to"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["parent-child", "sibling", "depends-on", "provides-to"]
+        },
+        "from": {"type": "string", "description": "Project name"},
+        "to": {"type": "string", "description": "Project name"},
+        "interface": {"type": "string", "description": "Interface name if applicable"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

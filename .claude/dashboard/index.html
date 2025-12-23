@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="30">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipeline Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       PART 1: PHASE OVERVIEW (Sticky Header)
+       ═══════════════════════════════════════════════════════════════════════ */
+
+    .phase-overview {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      padding: 24px 32px;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .project-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .last-update {
+      color: #64748b;
+      font-size: 0.875rem;
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    }
+
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* Phase Grid */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .phase-cell {
+      padding: 16px 8px;
+      border-radius: 8px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .phase-cell:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .phase-cell.complete {
+      background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+      border: 1px solid #22c55e;
+    }
+
+    .phase-cell.in-progress {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      border: 1px solid #3b82f6;
+      animation: glow 2s infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
+    }
+
+    .phase-cell.pending {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #64748b;
+    }
+
+    .phase-cell.gate-pending {
+      background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+      border: 1px solid #f59e0b;
+      animation: attention 1s infinite;
+    }
+
+    @keyframes attention {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .phase-number {
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #f8fafc;
+    }
+
+    .phase-name {
+      font-size: 0.65rem;
+      margin-top: 4px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .phase-cell.pending .phase-number,
+    .phase-cell.pending .phase-name {
+      color: #64748b;
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: flex;
+      gap: 48px;
+      flex-wrap: wrap;
+      padding: 16px 0;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: 'SF Mono', Monaco, monospace;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    /* Current Phase Banner */
+    .current-phase {
+      background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .current-phase-info {
+      flex: 1;
+    }
+
+    .current-phase-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .current-phase-status {
+      opacity: 0.9;
+      font-size: 0.875rem;
+    }
+
+    .current-phase-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       PART 2: LIVE ACTIVITY FEED (Scrolling)
+       ═══════════════════════════════════════════════════════════════════════ */
+
+    .activity-feed {
+      padding: 32px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .feed-header {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feed-header::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #3b82f6;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    /* Activity Entry (Blog-style) */
+    .activity-entry {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      border-left: 4px solid #3b82f6;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .activity-entry:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .activity-entry.phase-change { border-left-color: #8b5cf6; }
+    .activity-entry.agent-action { border-left-color: #3b82f6; }
+    .activity-entry.human-gate { border-left-color: #f59e0b; }
+    .activity-entry.completion { border-left-color: #22c55e; }
+    .activity-entry.error { border-left-color: #ef4444; }
+
+    .activity-time {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-family: 'SF Mono', Monaco, monospace;
+      margin-bottom: 8px;
+    }
+
+    .activity-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .activity-detail {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .activity-agents {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .agent-tag {
+      display: inline-block;
+      background: #334155;
+      color: #94a3b8;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: 'SF Mono', Monaco, monospace;
+    }
+
+    .agent-tag.primary {
+      background: #1e40af;
+      color: #bfdbfe;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #64748b;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .phase-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .stats-row {
+        gap: 24px;
+      }
+      .phase-overview {
+        padding: 16px;
+      }
+      .activity-feed {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PART 1: Phase Overview (Sticky Header)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="phase-overview">
+    <div class="header-row">
+      <div class="project-title">Pipeline Dashboard</div>
+      <div class="last-update">
+        <span class="pulse-dot"></span>
+        Last updated: --:--:--
+      </div>
+    </div>
+
+    <!-- Phase Grid: All 12 Phases -->
+    <div class="phase-grid">
+      <div class="phase-cell pending">
+        <div class="phase-number">1</div>
+        <div class="phase-name">Ideation</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">2</div>
+        <div class="phase-name">Discovery</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">3</div>
+        <div class="phase-name">PRD Val</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">4</div>
+        <div class="phase-name">Audit</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">5</div>
+        <div class="phase-name">Tasks</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">6</div>
+        <div class="phase-name">Spec</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">7</div>
+        <div class="phase-name">TDD</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">8</div>
+        <div class="phase-name">Review</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">9</div>
+        <div class="phase-name">Integr</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">10</div>
+        <div class="phase-name">E2E</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">11</div>
+        <div class="phase-name">Deploy</div>
+      </div>
+      <div class="phase-cell pending">
+        <div class="phase-number">12</div>
+        <div class="phase-name">Rollback</div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-value">0/12</div>
+        <div class="stat-label">Phases Complete</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">--:--</div>
+        <div class="stat-label">Duration</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">--%</div>
+        <div class="stat-label">PRD Alignment</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Active Agents</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">0/0</div>
+        <div class="stat-label">Tasks Complete</div>
+      </div>
+    </div>
+
+    <!-- Current Phase Banner -->
+    <div class="current-phase">
+      <div class="current-phase-info">
+        <div class="current-phase-title">Waiting to Start</div>
+        <div class="current-phase-status">No active pipeline. Initialize with session-master.</div>
+      </div>
+      <div class="current-phase-badge">Not Started</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PART 2: Live Activity Feed (Scrolling)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="activity-feed">
+    <div class="feed-header">Live Activity Feed</div>
+
+    <!-- Empty state when no activities -->
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <p>No pipeline activity yet.</p>
+      <p>Start a dev-system pipeline to see live updates here.</p>
+    </div>
+
+    <!-- Activity entries will be inserted here by pipeline-state-tracker -->
+    <!-- Example entries (will be replaced by actual data):
+
+    <div class="activity-entry agent-action">
+      <div class="activity-time">2025-12-22 14:47:23</div>
+      <div class="activity-title">Spec generation completed for task #7</div>
+      <div class="activity-detail">
+        specification-agent successfully generated OpenSpec for "User Authentication Flow".
+        The spec includes 12 acceptance criteria and 3 edge cases.
+      </div>
+      <div class="activity-agents">
+        <span class="agent-tag primary">specification-agent</span>
+        <span class="agent-tag">typescript-pro</span>
+      </div>
+    </div>
+
+    <div class="activity-entry human-gate">
+      <div class="activity-time">2025-12-22 14:15:00</div>
+      <div class="activity-title">Phase 6 started</div>
+      <div class="activity-detail">
+        Human approved agent roster for Specification phase.
+        4 agents assigned: specification-agent, typescript-pro, nextjs-expert, security-auditor.
+      </div>
+      <div class="activity-agents">
+        <span class="agent-tag primary">phase-6-9-orchestrator</span>
+      </div>
+    </div>
+
+    <div class="activity-entry completion">
+      <div class="activity-time">2025-12-22 14:10:00</div>
+      <div class="activity-title">Phase 5 completed successfully</div>
+      <div class="activity-detail">
+        Task Decomposition finished. 18 tasks decomposed into 34 subtasks.
+        All dependencies mapped. Ready for specification generation.
+      </div>
+      <div class="activity-agents">
+        <span class="agent-tag">task-decomposer</span>
+        <span class="agent-tag">coupling-analyzer</span>
+      </div>
+    </div>
+
+    -->
+
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,306 @@
+# Requirement Traceability Schema
+# Defines the REQ-ID system and traceability chain
+# Version: 1.0.0
+
+# =============================================================================
+# THE TRACEABILITY CHAIN
+# =============================================================================
+#
+#   PRD Requirement (REQ)
+#         │
+#         ▼
+#   User Story (US) ──────────────────┐
+#         │                            │
+#         ▼                            ▼
+#   Task (TASK)                  Acceptance Criteria (AC)
+#         │                            │
+#         ▼                            ▼
+#   Specification (SPEC)         Test Case (TEST)
+#         │                            │
+#         ▼                            ▼
+#   Implementation (IMPL)        Test Implementation
+#         │                            │
+#         └──────────────┬─────────────┘
+#                        ▼
+#                  Verification
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ID FORMAT SPECIFICATIONS
+# -----------------------------------------------------------------------------
+
+id_formats:
+  requirement:
+    pattern: "REQ-{category}-{number}"
+    example: "REQ-AUTH-001"
+    categories:
+      - AUTH      # Authentication & Authorization
+      - DATA      # Data handling & storage
+      - API       # API endpoints & contracts
+      - UI        # User interface
+      - PERF      # Performance requirements
+      - SEC       # Security requirements
+      - INT       # Integration requirements
+      - INFRA     # Infrastructure requirements
+      - COMP      # Compliance requirements
+      - BIZ       # Business logic
+      - UX        # User experience
+      - ACC       # Accessibility
+      - I18N      # Internationalization
+      - OPS       # Operational requirements
+
+  user_story:
+    pattern: "US-{number}"
+    example: "US-042"
+    description: "High-level user need derived from requirements"
+
+  task:
+    pattern: "TASK-{number}"
+    example: "TASK-007"
+    description: "Implementable unit of work from .taskmaster/tasks/"
+
+  specification:
+    pattern: "SPEC-{task_number}-{spec_number}"
+    example: "SPEC-007-01"
+    description: "Detailed spec for a task from openspec/changes/"
+
+  test:
+    pattern: "TEST-{category}-{number}"
+    example: "TEST-UNIT-042"
+    categories:
+      - UNIT      # Unit tests
+      - INT       # Integration tests
+      - E2E       # End-to-end tests
+      - PERF      # Performance tests
+      - SEC       # Security tests
+      - ACC       # Accessibility tests
+
+  implementation:
+    pattern: "IMPL-{task_number}"
+    example: "IMPL-007"
+    description: "Code implementation reference"
+
+# -----------------------------------------------------------------------------
+# TRACEABILITY MATRIX STRUCTURE
+# -----------------------------------------------------------------------------
+
+traceability_matrix:
+  description: "Links all artifacts in the chain"
+  location: ".claude/traceability/matrix.json"
+
+  schema:
+    requirements:
+      - id: "REQ-AUTH-001"
+        title: "User authentication via email/password"
+        priority: "P0"
+        source: "docs/PRD.md#section-7"
+        user_stories: ["US-001", "US-002"]
+
+    user_stories:
+      - id: "US-001"
+        title: "As a user, I can log in with email and password"
+        requirements: ["REQ-AUTH-001"]
+        acceptance_criteria: ["AC-001-01", "AC-001-02"]
+        tasks: ["TASK-003", "TASK-004"]
+
+    tasks:
+      - id: "TASK-003"
+        title: "Implement login API endpoint"
+        user_stories: ["US-001"]
+        specifications: ["SPEC-003-01"]
+        implementations: ["IMPL-003"]
+
+    specifications:
+      - id: "SPEC-003-01"
+        title: "Login endpoint specification"
+        tasks: ["TASK-003"]
+        location: "openspec/changes/SPEC-003-01.md"
+
+    tests:
+      - id: "TEST-UNIT-015"
+        title: "Login validation tests"
+        traces_to: ["REQ-AUTH-001", "US-001", "TASK-003"]
+        location: "tests/unit/auth/login.test.ts"
+
+    implementations:
+      - id: "IMPL-003"
+        title: "Login API implementation"
+        tasks: ["TASK-003"]
+        files:
+          - "src/api/auth/login.ts"
+          - "src/services/auth.ts"
+
+# -----------------------------------------------------------------------------
+# EMBEDDING FORMAT IN ARTIFACTS
+# -----------------------------------------------------------------------------
+
+embedding_formats:
+
+  prd_requirement:
+    format: |
+      ### REQ-{category}-{number}: {title}
+
+      **Priority**: P0 | P1 | P2
+      **Type**: functional | non-functional | constraint
+
+      {requirement description in EARS format}
+
+      **Traces to**: {user stories that implement this}
+
+    example: |
+      ### REQ-AUTH-001: User Authentication
+
+      **Priority**: P0
+      **Type**: functional
+
+      When a user provides valid email and password credentials,
+      the system shall authenticate the user and issue a session token.
+
+      **Traces to**: US-001, US-002
+
+  user_story:
+    format: |
+      ## US-{number}: {title}
+
+      **As a** {persona}
+      **I want** {goal}
+      **So that** {benefit}
+
+      **Requirements**: {REQ-IDs this story addresses}
+
+      ### Acceptance Criteria
+      - [ ] AC-{story}-01: {criterion}
+      - [ ] AC-{story}-02: {criterion}
+
+    example: |
+      ## US-001: User Login
+
+      **As a** registered user
+      **I want** to log in with my email and password
+      **So that** I can access my account
+
+      **Requirements**: REQ-AUTH-001
+
+      ### Acceptance Criteria
+      - [ ] AC-001-01: Valid credentials grant access
+      - [ ] AC-001-02: Invalid credentials show error message
+      - [ ] AC-001-03: Account lockout after 5 failed attempts
+
+  task_file:
+    format: |
+      {
+        "id": "TASK-{number}",
+        "title": "{title}",
+        "traces_to": {
+          "requirements": ["REQ-xxx-nnn"],
+          "user_stories": ["US-nnn"]
+        },
+        ...
+      }
+
+  spec_file:
+    format: |
+      ---
+      id: SPEC-{task}-{number}
+      traces_to:
+        task: TASK-{number}
+        requirements: [REQ-xxx-nnn]
+        user_stories: [US-nnn]
+      ---
+
+  test_file:
+    format: |
+      /**
+       * @traces REQ-AUTH-001, US-001, TASK-003
+       * @test TEST-UNIT-015
+       */
+      describe('Login validation', () => {
+        // tests
+      });
+
+  code_file:
+    format: |
+      /**
+       * Login API endpoint implementation
+       * @implements TASK-003
+       * @traces REQ-AUTH-001
+       */
+
+# -----------------------------------------------------------------------------
+# COVERAGE METRICS
+# -----------------------------------------------------------------------------
+
+coverage_metrics:
+
+  requirement_coverage:
+    description: "% of requirements with at least one test"
+    target: 100
+    formula: "(requirements_with_tests / total_requirements) * 100"
+
+  forward_traceability:
+    description: "% of requirements traced forward to implementation"
+    target: 100
+    formula: "(requirements_with_impl / total_requirements) * 100"
+
+  backward_traceability:
+    description: "% of code traced back to requirements"
+    target: 95
+    formula: "(code_with_req_trace / total_code_units) * 100"
+
+  test_traceability:
+    description: "% of tests with requirement traces"
+    target: 90
+    formula: "(tests_with_traces / total_tests) * 100"
+
+# -----------------------------------------------------------------------------
+# ORPHAN DETECTION
+# -----------------------------------------------------------------------------
+
+orphan_types:
+
+  orphan_requirement:
+    description: "Requirement with no user stories or tasks"
+    severity: critical
+    action: "Create user story or mark as deferred"
+
+  orphan_test:
+    description: "Test with no requirement trace"
+    severity: warning
+    action: "Add @traces annotation or remove if obsolete"
+
+  orphan_code:
+    description: "Implementation not traced to any task"
+    severity: warning
+    action: "Add @implements annotation or identify source task"
+
+  orphan_task:
+    description: "Task with no requirement linkage"
+    severity: medium
+    action: "Link to requirement or mark as technical debt"
+
+# -----------------------------------------------------------------------------
+# VERIFICATION COMMANDS
+# -----------------------------------------------------------------------------
+
+verification:
+
+  generate_matrix:
+    command: "/trace generate"
+    description: "Scan all artifacts and generate traceability matrix"
+
+  check_coverage:
+    command: "/trace coverage"
+    description: "Report traceability coverage metrics"
+
+  find_orphans:
+    command: "/trace orphans"
+    description: "Find artifacts without proper traces"
+
+  trace_requirement:
+    command: "/trace REQ-xxx-nnn"
+    description: "Show full trace chain for a requirement"
+
+  impact_analysis:
+    command: "/trace impact REQ-xxx-nnn"
+    description: "Show what would be affected if requirement changes"

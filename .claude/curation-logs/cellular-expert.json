@@ -1,0 +1,85 @@
+{
+  "agent": "cellular-expert",
+  "file": "agents/-03-agents/network-infrastructure/wireless-protocols/cellular-expert.md",
+  "created": "2025-12-22T12:25:35Z",
+  "curated": "2025-12-22T18:30:00Z",
+  "provisioned_by": "agent-provisioner-retroactive",
+  "tier": "expert",
+  "model": "sonnet",
+  "knowledge_sources": {
+    "count": 10,
+    "authority_tiers": [1, 1, 1, 1, 2, 2, 2, 3, 3, 3],
+    "sources": [
+      {
+        "tier": 1,
+        "name": "3GPP Specifications & Technologies",
+        "url": "https://www.3gpp.org/specifications-technologies",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "3GPP Specification Portal (TS/TR Documents)",
+        "url": "https://portal.3gpp.org/Specifications.aspx",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "ETSI 5G Standards, NFV, MEC",
+        "url": "https://www.etsi.org/technologies/mobile/5g",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "ITU-R IMT-2020 Requirements",
+        "url": "https://www.itu.int/en/ITU-R/study-groups/rsg5/rwp5d/imt-2020/Pages/default.aspx",
+        "type": "specification"
+      },
+      {
+        "tier": 2,
+        "name": "O-RAN Alliance Specifications",
+        "url": "https://www.o-ran.org/specifications",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 2,
+        "name": "GSMA eSIM Specifications",
+        "url": "https://www.gsma.com/solutions-and-impact/technologies/esim/esim-specification/",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 2,
+        "name": "Small Cell Forum Documentation",
+        "url": "https://www.smallcellforum.org/docs/",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 3,
+        "name": "RFC 9048: EAP-AKA' for 5G Authentication",
+        "url": "https://datatracker.ietf.org/doc/html/rfc9048",
+        "type": "technical_reference"
+      },
+      {
+        "tier": 3,
+        "name": "ShareTechNote 5G/NR Technical Reference",
+        "url": "https://www.sharetechnote.com/html/5G/Handbook_5G_Index.html",
+        "type": "technical_reference"
+      },
+      {
+        "tier": 3,
+        "name": "Sesia, Toufik, Baker: LTE - The UMTS Long Term Evolution",
+        "type": "canonical_textbook"
+      }
+    ]
+  },
+  "curation_phases": {
+    "domain_analysis": true,
+    "tier_classification": true,
+    "knowledge_research": true,
+    "identity_design": true,
+    "instruction_authoring": true,
+    "tooling_mcp": true,
+    "validation": true
+  },
+  "curation_complete": true,
+  "notes": "Retroactively curated. Knowledge sources include 3GPP, ETSI, ITU-R specifications; O-RAN, GSMA, Small Cell Forum official docs; RFC 9048, ShareTechNote, and Sesia/Toufik/Baker LTE textbook."
+}

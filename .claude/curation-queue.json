@@ -1,0 +1,37 @@
+{
+  "pending": [],
+  "completed": [
+    {
+      "file": "agents/-03-agents/network-infrastructure/wireless-protocols/wifi-expert.md",
+      "name": "wifi-expert",
+      "added": "2025-12-22T12:25:33Z",
+      "curated": "2025-12-22T18:30:00Z",
+      "status": "completed",
+      "curation_log": ".claude/curation-logs/wifi-expert.json"
+    },
+    {
+      "file": "agents/-03-agents/network-infrastructure/wireless-protocols/bluetooth-expert.md",
+      "name": "bluetooth-expert",
+      "added": "2025-12-22T12:25:34Z",
+      "curated": "2025-12-22T18:30:00Z",
+      "status": "completed",
+      "curation_log": ".claude/curation-logs/bluetooth-expert.json"
+    },
+    {
+      "file": "agents/-03-agents/network-infrastructure/wireless-protocols/cellular-expert.md",
+      "name": "cellular-expert",
+      "added": "2025-12-22T12:25:35Z",
+      "curated": "2025-12-22T18:30:00Z",
+      "status": "completed",
+      "curation_log": ".claude/curation-logs/cellular-expert.json"
+    },
+    {
+      "file": "agents/-03-agents/sensing-perception/rf-signal-processing/rf-engineer.md",
+      "name": "rf-engineer",
+      "added": "2025-12-22T12:25:36Z",
+      "curated": "2025-12-22T18:30:00Z",
+      "status": "completed",
+      "curation_log": ".claude/curation-logs/rf-engineer.json"
+    }
+  ]
+}

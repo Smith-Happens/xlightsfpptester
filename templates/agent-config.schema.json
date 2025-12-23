@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "agent-config.schema.json",
+  "title": "Agent Configuration Schema",
+  "description": "Schema for agent-config.json - defines agent pool, phase gates, and triggers",
+  "type": "object",
+  "required": ["version", "source", "agents"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Reference to this schema file"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the configuration"
+    },
+    "source": {
+      "type": "object",
+      "required": ["local"],
+      "properties": {
+        "local": {
+          "type": "string",
+          "description": "Local path to bundled agents directory"
+        },
+        "upstream_repo": {
+          "type": "string",
+          "format": "uri",
+          "description": "GitHub repository URL for agent upstream"
+        },
+        "upstream_branch": {
+          "type": "string",
+          "description": "Branch to sync from upstream"
+        },
+        "note": {
+          "type": "string",
+          "description": "Documentation note about agent source"
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "properties": {
+        "core": {
+          "$ref": "#/definitions/agentGroup",
+          "description": "Core orchestration and planning agents - always included"
+        },
+        "auditors": {
+          "$ref": "#/definitions/agentGroup",
+          "description": "Cross-phase quality gate agents"
+        },
+        "tech-stack": {
+          "type": "object",
+          "description": "Auto-populated based on PRD Section 8",
+          "properties": {
+            "_comment": { "type": "string" },
+            "languages": { "type": "array", "items": { "type": "string" } },
+            "frameworks": { "type": "array", "items": { "type": "string" } },
+            "databases": { "type": "array", "items": { "type": "string" } },
+            "infrastructure": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "phase-specific": {
+          "type": "object",
+          "description": "Override agents for specific phases",
+          "patternProperties": {
+            "^[0-9]+$": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "custom": {
+          "$ref": "#/definitions/agentGroup",
+          "description": "Project-specific agents created during development"
+        }
+      }
+    },
+    "phase-gates": {
+      "type": "object",
+      "description": "Agents that MUST pass before phase completion",
+      "patternProperties": {
+        "^[0-9]+$": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of agent names required for phase gate"
+        }
+      }
+    },
+    "proactive-triggers": {
+      "type": "object",
+      "description": "Agents that auto-activate on file patterns",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Glob patterns that trigger the agent"
+      }
+    },
+    "invention": {
+      "type": "object",
+      "description": "Settings for creating new agents during development",
+      "properties": {
+        "_comment": { "type": "string" },
+        "enabled": {
+          "type": "boolean",
+          "description": "Allow creating new agents"
+        },
+        "contribute-back": {
+          "type": "boolean",
+          "description": "Offer to PR new agents to upstream repo"
+        },
+        "custom-dir": {
+          "type": "string",
+          "description": "Directory for custom project agents"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "agentGroup": {
+      "type": "object",
+      "properties": {
+        "_comment": {
+          "type": "string",
+          "description": "Documentation comment"
+        },
+        "include": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of agent paths relative to agents/ directory"
+        }
+      }
+    }
+  }
+}

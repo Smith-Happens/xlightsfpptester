@@ -1,0 +1,46 @@
+{
+  "$schema": "./diagram-approvals.schema.json",
+  "version": "1.0.0",
+
+  "diagrams": {
+    "c4-context": {
+      "file": ".context/mandatory/c4-context.dot",
+      "status": "pending",
+      "mandatory": true,
+      "version": 0,
+      "revision_history": []
+    },
+    "c4-containers": {
+      "file": ".context/mandatory/c4-containers.dot",
+      "status": "pending",
+      "mandatory": true,
+      "version": 0,
+      "revision_history": []
+    },
+    "data-flow": {
+      "file": ".context/mandatory/data-flow.dot",
+      "status": "pending",
+      "mandatory": true,
+      "version": 0,
+      "revision_history": []
+    },
+    "interface-map": {
+      "file": ".context/mandatory/interface-map.dot",
+      "status": "pending",
+      "mandatory": true,
+      "version": 0,
+      "revision_history": []
+    },
+    "deployment": {
+      "file": "docs/diagrams/deployment.dot",
+      "status": "pending",
+      "mandatory": false,
+      "version": 0,
+      "revision_history": []
+    }
+  },
+
+  "all_mandatory_approved": false,
+
+  "final_approval": null
+}

@@ -1,0 +1,369 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pipeline-state.schema.json",
+  "title": "Pipeline State",
+  "description": "Dev-system pipeline state persistence schema",
+  "type": "object",
+  "required": ["schema_version", "project", "current_phase"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version for migration support",
+      "default": "1.0.0"
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "started"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Project name"
+        },
+        "prd": {
+          "type": "string",
+          "description": "Path to PRD file",
+          "default": "docs/PRD.md"
+        },
+        "started": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when pipeline started"
+        },
+        "repository": {
+          "type": "string",
+          "description": "Git remote URL if available"
+        }
+      }
+    },
+    "current_phase": {
+      "type": "object",
+      "required": ["number", "name", "status"],
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Current phase number (1-12)"
+        },
+        "name": {
+          "type": "string",
+          "enum": [
+            "Ideation",
+            "Discovery",
+            "PRD Validation",
+            "PRD Audit",
+            "Task Decomposition",
+            "Specification",
+            "TDD Implementation",
+            "Code Review",
+            "Integration Testing",
+            "E2E Validation",
+            "Deployment",
+            "Rollback"
+          ]
+        },
+        "started": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this phase started"
+        },
+        "orchestrator": {
+          "type": "string",
+          "description": "Phase orchestrator responsible for this phase"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "gate_pending", "complete"],
+          "description": "Current phase status"
+        },
+        "current_task": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "progress": { "type": "string" }
+          },
+          "description": "Currently executing task within phase"
+        }
+      }
+    },
+    "agent_roster": {
+      "type": "object",
+      "description": "Agents assigned to current phase",
+      "properties": {
+        "executors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Executor agents for this phase"
+        },
+        "auditors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Auditor agents for this phase"
+        },
+        "background": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Background agents (e.g., plan-guardian)"
+        },
+        "added_mid_phase": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Agents added after phase started"
+        }
+      }
+    },
+    "phase_history": {
+      "type": "array",
+      "description": "Completed phase records",
+      "items": {
+        "type": "object",
+        "required": ["phase", "name", "completed"],
+        "properties": {
+          "phase": { "type": "integer" },
+          "name": { "type": "string" },
+          "started": { "type": "string", "format": "date-time" },
+          "completed": { "type": "string", "format": "date-time" },
+          "duration_minutes": { "type": "integer" },
+          "agents_used": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "outcomes": {
+            "type": "object",
+            "description": "Phase-specific outcomes"
+          }
+        }
+      }
+    },
+    "activity_log": {
+      "type": "array",
+      "description": "Activity feed for dashboard",
+      "items": {
+        "type": "object",
+        "required": ["timestamp", "type", "title"],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["agent_action", "phase_change", "human_gate", "completion", "error"]
+          },
+          "title": {
+            "type": "string",
+            "description": "Plain English title"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Plain English detail"
+          },
+          "agents": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Agents involved in this activity"
+          },
+          "phase": {
+            "type": "integer",
+            "description": "Phase number when activity occurred"
+          }
+        }
+      }
+    },
+    "cross_phase_context": {
+      "type": "object",
+      "description": "Cumulative context for cross-phase memory",
+      "properties": {
+        "tech_stack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "technology": { "type": "string" },
+              "added_phase": { "type": "integer" },
+              "rationale": { "type": "string" }
+            }
+          }
+        },
+        "key_decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "decision": { "type": "string" },
+              "rationale": { "type": "string" },
+              "made_by": { "type": "string" },
+              "phase": { "type": "integer" },
+              "still_valid": { "type": "boolean" }
+            }
+          }
+        },
+        "risks_identified": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "risk": { "type": "string" },
+              "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+              "identified_phase": { "type": "integer" },
+              "mitigation": { "type": "string" },
+              "status": { "type": "string", "enum": ["active", "mitigated", "accepted"] }
+            }
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "constraint": { "type": "string" },
+              "source": { "type": "string" },
+              "phase": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "drift_history": {
+      "type": "array",
+      "description": "PRD alignment drift scores over time",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "phase": { "type": "integer" },
+          "score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "dashboard_last_updated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last dashboard publish timestamp"
+    },
+    "session_tracking": {
+      "type": "object",
+      "description": "Session continuity tracking for context management",
+      "properties": {
+        "current_session": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Unique session identifier (timestamp-based)"
+            },
+            "started": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "phase_at_start": {
+              "type": "integer",
+              "description": "Phase number when session began"
+            },
+            "context_tokens_estimated": {
+              "type": "integer",
+              "description": "Estimated tokens consumed in this session"
+            }
+          }
+        },
+        "session_history": {
+          "type": "array",
+          "description": "Previous session records for handoff context",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "started": { "type": "string", "format": "date-time" },
+              "ended": { "type": "string", "format": "date-time" },
+              "phases_covered": {
+                "type": "array",
+                "items": { "type": "integer" }
+              },
+              "tasks_completed": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "key_decisions_made": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "continuation_summary": {
+                "type": "string",
+                "description": "AI-generated summary for next session handoff"
+              }
+            }
+          }
+        },
+        "recommended_boundary": {
+          "type": "object",
+          "description": "System recommendation for session boundaries",
+          "properties": {
+            "next_boundary_phase": {
+              "type": "integer",
+              "description": "Recommended phase to end current session"
+            },
+            "reason": {
+              "type": "string",
+              "enum": ["human_gate", "context_threshold", "natural_checkpoint", "task_completion"]
+            },
+            "context_warning": {
+              "type": "boolean",
+              "description": "True if approaching context limits"
+            }
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "description": "Mid-phase checkpoints for granular resumption",
+      "items": {
+        "type": "object",
+        "required": ["id", "phase", "created"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Checkpoint identifier"
+          },
+          "phase": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Task in progress at checkpoint"
+          },
+          "tasks_completed": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "agent_states": {
+            "type": "object",
+            "description": "Serialized state from active agents",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "last_action": { "type": "string" },
+                "pending_work": { "type": "string" },
+                "findings": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "context_snapshot": {
+            "type": "string",
+            "description": "Compressed summary of conversation context at checkpoint"
+          },
+          "resumption_prompt": {
+            "type": "string",
+            "description": "Ready-to-use prompt for resuming from this checkpoint"
+          }
+        }
+      }
+    }
+  }
+}

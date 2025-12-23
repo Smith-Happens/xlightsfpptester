@@ -1,0 +1,427 @@
+# Codebase Curator Rules
+# Copy to .claude/curator-rules.yaml and customize for your project
+# codebase-curator uses these rules to classify and place files
+
+schema_version: "1.0.0"
+
+# =============================================================================
+# FILE CLASSIFICATION RULES
+# =============================================================================
+# Rules are evaluated in order. First match wins.
+# Use {placeholders} for dynamic path segments.
+
+classification:
+
+  # ---------------------------------------------------------------------------
+  # DOCUMENTATION
+  # ---------------------------------------------------------------------------
+
+  - pattern: "**/PRD.md"
+    type: documentation
+    canonical: "docs/PRD.md"
+    immutable_after_phase: 4
+    description: "Product Requirements Document"
+
+  - pattern: "**/ADR-*.md"
+    type: architecture_decision
+    canonical: "docs/architecture/decisions/{filename}"
+    naming: "ADR-{NNN}-{kebab-case-title}.md"
+    auto_index: true
+    description: "Architecture Decision Records"
+
+  - pattern: "**/c4-context.dot"
+    type: architecture_diagram
+    canonical: "docs/architecture/c4-context.dot"
+    description: "C4 Context diagram"
+
+  - pattern: "**/c4-container.dot"
+    type: architecture_diagram
+    canonical: "docs/architecture/c4-container.dot"
+    description: "C4 Container diagram"
+
+  - pattern: "**/c4-component*.dot"
+    type: architecture_diagram
+    canonical: "docs/architecture/{filename}"
+    description: "C4 Component diagrams"
+
+  - pattern: "**/openapi.yaml"
+    type: api_spec
+    canonical: "docs/api/openapi.yaml"
+    description: "OpenAPI specification"
+
+  - pattern: "**/openapi.json"
+    type: api_spec
+    canonical: "docs/api/openapi.json"
+    description: "OpenAPI specification (JSON)"
+
+  - pattern: "**/graphql.schema"
+    type: api_spec
+    canonical: "docs/api/graphql.schema"
+    description: "GraphQL schema"
+
+  - pattern: "**/compliance-*.md"
+    type: compliance
+    canonical: "docs/compliance/{filename}"
+    description: "Compliance documentation"
+
+  # ---------------------------------------------------------------------------
+  # SPECIFICATIONS
+  # ---------------------------------------------------------------------------
+
+  - pattern: "**/*.openspec.md"
+    type: specification
+    canonical: "specs/{category}/SPEC-{NNN}-{kebab-name}.md"
+    auto_index: true
+    derive_category_from: "task_metadata.category"
+    fallback_category: "general"
+    description: "OpenSpec task specifications"
+
+  - pattern: "**/SPEC-*.md"
+    type: specification
+    canonical: "specs/{category}/{filename}"
+    auto_index: true
+    description: "Task specifications (already named)"
+
+  # ---------------------------------------------------------------------------
+  # SOURCE CODE
+  # ---------------------------------------------------------------------------
+
+  # Components (React/Vue/etc)
+  - pattern: "**/*.tsx"
+    exclude: "**/*.test.tsx"
+    type: component
+    canonical: "src/components/{feature}/{PascalCaseName}.tsx"
+    infer_feature_from: "directory_name"
+    description: "React/TSX components"
+
+  # Services
+  - pattern: "**/*.service.ts"
+    type: service
+    canonical: "src/services/{feature}/{name}.service.ts"
+    infer_feature_from: "directory_name"
+    description: "Service files"
+
+  # Models
+  - pattern: "**/*.model.ts"
+    type: model
+    canonical: "src/models/{name}.model.ts"
+    description: "Data models"
+
+  # Repositories
+  - pattern: "**/*.repository.ts"
+    type: repository
+    canonical: "src/repositories/{name}.repository.ts"
+    description: "Data repositories"
+
+  # Controllers/Handlers
+  - pattern: "**/*.controller.ts"
+    type: controller
+    canonical: "src/api/handlers/{name}.controller.ts"
+    description: "API controllers"
+
+  - pattern: "**/*.handler.ts"
+    type: handler
+    canonical: "src/api/handlers/{name}.handler.ts"
+    description: "Request handlers"
+
+  # Middleware
+  - pattern: "**/*.middleware.ts"
+    type: middleware
+    canonical: "src/api/middleware/{name}.middleware.ts"
+    description: "Middleware"
+
+  # Routes
+  - pattern: "**/*.routes.ts"
+    type: routes
+    canonical: "src/api/routes/{name}.routes.ts"
+    description: "Route definitions"
+
+  # Hooks (React)
+  - pattern: "**/use*.ts"
+    exclude: "**/*.test.ts"
+    type: hook
+    canonical: "src/hooks/{filename}"
+    description: "React hooks"
+
+  # Context (React)
+  - pattern: "**/*Context.tsx"
+    exclude: "**/*.test.tsx"
+    type: context
+    canonical: "src/context/{filename}"
+    description: "React context"
+
+  # Types
+  - pattern: "**/*.types.ts"
+    type: types
+    canonical: "src/types/{name}.types.ts"
+    description: "TypeScript types"
+
+  - pattern: "**/*.d.ts"
+    type: types
+    canonical: "src/types/{filename}"
+    description: "TypeScript declarations"
+
+  # Utils
+  - pattern: "**/*.utils.ts"
+    type: utils
+    canonical: "src/utils/{name}.utils.ts"
+    description: "Utility functions"
+
+  - pattern: "**/*.helpers.ts"
+    type: utils
+    canonical: "src/utils/{name}.helpers.ts"
+    description: "Helper functions"
+
+  # Config
+  - pattern: "**/*.config.ts"
+    exclude: ["jest.config.*", "tsconfig.*", "eslint.*", "prettier.*"]
+    type: config
+    canonical: "src/config/{name}.config.ts"
+    description: "Application configuration"
+
+  # Constants
+  - pattern: "**/*.constants.ts"
+    type: constants
+    canonical: "src/constants/{name}.constants.ts"
+    description: "Application constants"
+
+  # Generic TypeScript source (catch-all)
+  - pattern: "**/*.ts"
+    exclude: ["**/*.test.ts", "**/*.spec.ts", "**/*.integration.ts", "**/*.e2e.ts", "**/*.d.ts"]
+    type: source
+    canonical: "src/{inferred_path}/{filename}"
+    description: "TypeScript source files"
+
+  # ---------------------------------------------------------------------------
+  # TESTS
+  # ---------------------------------------------------------------------------
+
+  - pattern: "**/*.test.ts"
+    type: unit_test
+    canonical: "tests/unit/{mirror_src_path}/{filename}"
+    description: "Unit tests"
+
+  - pattern: "**/*.test.tsx"
+    type: unit_test
+    canonical: "tests/unit/{mirror_src_path}/{filename}"
+    description: "Component unit tests"
+
+  - pattern: "**/*.spec.ts"
+    type: unit_test
+    canonical: "tests/unit/{mirror_src_path}/{filename}"
+    description: "Unit tests (spec naming)"
+
+  - pattern: "**/*.integration.ts"
+    type: integration_test
+    canonical: "tests/integration/{category}/{filename}"
+    description: "Integration tests"
+
+  - pattern: "**/*.e2e.ts"
+    type: e2e_test
+    canonical: "tests/e2e/journeys/{filename}"
+    description: "E2E tests"
+
+  - pattern: "**/*.smoke.ts"
+    type: smoke_test
+    canonical: "tests/e2e/smoke/{filename}"
+    description: "Smoke tests"
+
+  - pattern: "**/*.fixture.ts"
+    type: test_fixture
+    canonical: "tests/fixtures/{filename}"
+    description: "Test fixtures"
+
+  - pattern: "**/*.mock.ts"
+    type: test_mock
+    canonical: "tests/mocks/{filename}"
+    description: "Test mocks"
+
+  # ---------------------------------------------------------------------------
+  # REPORTS
+  # ---------------------------------------------------------------------------
+
+  - pattern: "**/*-report.md"
+    type: report
+    canonical: "reports/{phase_category}/{filename}"
+    derive_phase_from: "current_phase"
+    description: "Phase reports"
+
+  - pattern: "**/validation-*.md"
+    type: report
+    canonical: "reports/validation/{filename}"
+    description: "Validation reports"
+
+  - pattern: "**/audit-*.md"
+    type: report
+    canonical: "reports/audit/{filename}"
+    description: "Audit reports"
+
+  - pattern: "**/coverage/**"
+    type: coverage
+    canonical: "reports/coverage/"
+    description: "Coverage reports"
+
+  # ---------------------------------------------------------------------------
+  # WORKING FILES (Stay in phase directory)
+  # ---------------------------------------------------------------------------
+
+  - pattern: "**/*-notes.md"
+    type: working
+    canonical: ".phase-work/{current_phase}/{filename}"
+    no_move: true
+    description: "Working notes"
+
+  - pattern: "**/*-draft*.md"
+    type: working
+    canonical: ".phase-work/{current_phase}/drafts/{filename}"
+    no_move: true
+    description: "Draft documents"
+
+  - pattern: "**/scratch.*"
+    type: working
+    canonical: ".phase-work/{current_phase}/{filename}"
+    no_move: true
+    description: "Scratch files"
+
+  - pattern: "**/wip-*"
+    type: working
+    canonical: ".phase-work/{current_phase}/{filename}"
+    no_move: true
+    description: "Work in progress"
+
+  - pattern: "**/*.log"
+    type: working
+    canonical: ".phase-work/{current_phase}/logs/{filename}"
+    no_move: true
+    description: "Log files"
+
+# =============================================================================
+# NAMING CONVENTIONS
+# =============================================================================
+
+naming:
+  files:
+    source: "kebab-case.ts"
+    components: "PascalCase.tsx"
+    services: "{name}.service.ts"
+    models: "{name}.model.ts"
+    repositories: "{name}.repository.ts"
+    controllers: "{name}.controller.ts"
+    middleware: "{name}.middleware.ts"
+    hooks: "use{Name}.ts"
+    context: "{Name}Context.tsx"
+    types: "{domain}.types.ts"
+    utils: "{purpose}.utils.ts"
+    constants: "{domain}.constants.ts"
+    tests: "{name}.test.ts"
+    integration_tests: "{name}.integration.ts"
+    e2e_tests: "{journey}.e2e.ts"
+    specs: "SPEC-{NNN}-{kebab-case}.md"
+    adrs: "ADR-{NNN}-{kebab-case}.md"
+
+  directories:
+    default: "kebab-case"
+    components: "PascalCase"
+
+  transforms:
+    - from: "Component$"
+      to: ""
+      reason: "Remove redundant Component suffix"
+    - from: "^I([A-Z])"
+      to: "$1"
+      for: "interfaces"
+      reason: "Remove I prefix from interfaces"
+
+# =============================================================================
+# INDEX GENERATION
+# =============================================================================
+
+indexes:
+  - path: "specs/index.md"
+    type: markdown_table
+    columns: ["ID", "Name", "Category", "Status"]
+    sort_by: "ID"
+
+  - path: "docs/architecture/decisions/index.md"
+    type: markdown_table
+    columns: ["ID", "Title", "Status", "Date"]
+    sort_by: "ID"
+
+  - path: "src/index.ts"
+    type: barrel_export
+    pattern: "export * from './{subdirectory}';"
+
+  - path: "src/services/index.ts"
+    type: barrel_export
+    pattern: "export * from './{subdirectory}';"
+
+  - path: "src/components/index.ts"
+    type: barrel_export
+    pattern: "export * from './{subdirectory}';"
+
+# =============================================================================
+# REFERENCE UPDATES
+# =============================================================================
+
+references:
+  update_patterns:
+    - type: typescript_import
+      pattern: "import.*from ['\"](.+)['\"]"
+
+    - type: typescript_require
+      pattern: "require\\(['\"](.+)['\"]\\)"
+
+    - type: markdown_link
+      pattern: "\\[.+\\]\\((.+)\\)"
+
+    - type: json_path
+      fields: ["main", "types", "include", "files"]
+
+  path_aliases:
+    "@": "src"
+    "@components": "src/components"
+    "@services": "src/services"
+    "@utils": "src/utils"
+    "@types": "src/types"
+    "@config": "src/config"
+    "@models": "src/models"
+    "@api": "src/api"
+    "@tests": "tests"
+
+  prefer_aliases: true
+  max_relative_depth: 2  # Use alias if more than 2 levels up
+
+# =============================================================================
+# STRUCTURE VALIDATION
+# =============================================================================
+
+validation:
+  required_directories:
+    - "docs"
+    - "src"
+    - "tests"
+
+  no_files_in_root:
+    except: ["README.md", "package.json", "package-lock.json", ".gitignore", ".env.example", "LICENSE", "tsconfig.json"]
+
+  no_orphaned_imports: true
+  no_broken_markdown_links: true
+  barrel_exports_required: ["src", "src/services", "src/components"]
+
+# =============================================================================
+# PHASE MAPPINGS
+# =============================================================================
+
+phase_categories:
+  1: "ideation"
+  2: "discovery"
+  3: "validation"
+  4: "audit"
+  5: "tasks"
+  6: "specification"
+  7: "implementation"
+  8: "review"
+  9: "integration"
+  10: "e2e"
+  11: "deployment"
+  12: "rollback"

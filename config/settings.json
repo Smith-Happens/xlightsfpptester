@@ -1,0 +1,149 @@
+{
+  "version": "3.4",
+  "_comment_hooks": "HOOKS RE-ENABLED - Claude Code v2.0.55+ fixed hook bugs. Added native permissions for access control.",
+  "permissions": {
+    "_comment": "Native Claude Code permissions for file/command access control",
+    "allow": [
+      "Bash(npm run test:*)",
+      "Bash(npm run build*)",
+      "Bash(npm run lint*)",
+      "Bash(npx task-master-ai *)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(ls *)",
+      "Bash(mkdir *)",
+      "Bash(cat *)",
+      "Read(.claude/*)",
+      "Read(docs/*)",
+      "Read(src/*)",
+      "Read(tests/*)",
+      "Write(.claude/*)",
+      "Write(docs/*)",
+      "Write(src/*)",
+      "Write(tests/*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*secret*)",
+      "Read(*credential*)",
+      "Read(*password*)",
+      "Read(~/*)",
+      "Bash(rm -rf /)",
+      "Bash(rm -rf ~)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | bash)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(DROP TABLE*)",
+      "Bash(DELETE FROM*)"
+    ]
+  },
+  "env": {
+    "_comment": "Add your npm/nvm bin to PATH if task-master is not found. Example for nvm users:",
+    "_example_PATH": "/Users/YOUR_USERNAME/.nvm/versions/node/v20.x.x/bin:/usr/local/bin:/usr/bin:/bin"
+  },
+  "hooks": {
+    "_comment": "Phase transition hooks now working. Slash commands remain available as fallback.",
+
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/skill-activation-prompt.sh"
+          }
+        ]
+      }
+    ],
+
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/copyright-enforcer.sh"
+          },
+          {
+            "type": "command",
+            "command": "hooks/pre-implementation-validator.sh"
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/post-tool-use-tracker.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "pipeline": {
+    "automationLevel": 95,
+    "mode": "automatic-hooks",
+    "_mode_note": "Hooks now working in Claude Code v2.0.55+. Slash commands available as fallback.",
+    "manualGates": {
+      "requireApprovalFor": [
+        "deployment",
+        "destructive-operations",
+        "external-api-calls"
+      ],
+      "autoApprove": [
+        "testing",
+        "code-generation",
+        "documentation",
+        "analysis"
+      ]
+    },
+    "phaseTransitions": {
+      "autoAdvance": true,
+      "_autoAdvance_note": "Automatic phase transitions via PostToolUse hook",
+      "requireSignals": true,
+      "timeoutMinutes": 30
+    },
+    "skillActivation": {
+      "mode": "codeword-injection",
+      "_mode_note": "UserPromptSubmit hook injects activation codewords",
+      "fallbackToKeywords": true,
+      "debugMode": false
+    }
+  },
+  "workflow": {
+    "trackProgress": true,
+    "persistState": true,
+    "signalEmission": true,
+    "_signalEmission_note": "Enabled - PostToolUse hook emits phase signals",
+    "codewordInjection": true,
+    "_codewordInjection_note": "Enabled - UserPromptSubmit hook injects codewords"
+  },
+  "logging": {
+    "level": "info",
+    "hookExecution": true,
+    "_hookExecution_note": "Enabled - hooks are now active",
+    "skillActivation": true,
+    "phaseTransitions": true
+  },
+  "_instructions": {
+    "usage": "Hooks automatically handle phase transitions. Slash commands available as fallback.",
+    "commands": [
+      "/parse-prd - Phase 5: Task Decomposition",
+      "/generate-specs - Phase 6: Specification Generation",
+      "/implement-tdd - Phase 7: TDD Implementation",
+      "/validate-integration - Phase 9: Integration Testing",
+      "/validate-e2e - Phase 10: E2E Validation",
+      "/deploy - Phase 11: Production Deployment"
+    ],
+    "hook_status": "Re-enabled in v3.2 after Claude Code v2.0.55 fixed hook bugs",
+    "documentation": "See COMMANDS.md and MANUAL-MODE.md for details"
+  }
+}

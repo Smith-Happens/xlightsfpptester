@@ -1,0 +1,114 @@
+{
+  "$schema": "./guardian-config.schema.json",
+  "version": "1.0",
+  "description": "Plan Guardian configuration - controls drift detection behavior",
+
+  "enabled": true,
+
+  "sampling_rate": {
+    "default": 5,
+    "phase_overrides": {
+      "5": 3,
+      "6": 4,
+      "7": 2,
+      "8": 3,
+      "9": 8,
+      "10": 10,
+      "11": 5
+    }
+  },
+
+  "sensitivity": "normal",
+  "sensitivity_presets": {
+    "relaxed": {
+      "notice": 0.9,
+      "warn": 0.7,
+      "drift": 0.5,
+      "halt": 0.3
+    },
+    "normal": {
+      "notice": 0.8,
+      "warn": 0.6,
+      "drift": 0.4,
+      "halt": 0.2
+    },
+    "strict": {
+      "notice": 0.7,
+      "warn": 0.5,
+      "drift": 0.3,
+      "halt": 0.15
+    }
+  },
+
+  "thresholds": {
+    "notice": 0.8,
+    "warn": 0.6,
+    "drift": 0.4,
+    "halt": 0.2
+  },
+
+  "auto_digest": true,
+  "digest_refresh_on_phase_change": false,
+
+  "log_all_samples": false,
+  "log_level": "WARN",
+
+  "phases_to_monitor": [5, 6, 7, 8, 9, 10, 11],
+  "phases_high_sensitivity": [7],
+
+  "file_patterns_always_check": [
+    "src/auth/**",
+    "src/security/**",
+    "src/api/**",
+    "**/config/**",
+    "**/*.env*"
+  ],
+
+  "file_patterns_ignore": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/dist/**",
+    "**/build/**"
+  ],
+
+  "scope_creep_keywords": [
+    "while we're at it",
+    "might as well",
+    "quick addition",
+    "nice to have",
+    "future-proof",
+    "just in case",
+    "bonus feature",
+    "stretch goal",
+    "wouldn't it be nice"
+  ],
+
+  "critical_patterns": {
+    "payment": ["stripe", "payment", "billing", "subscription", "checkout"],
+    "auth": ["oauth", "saml", "sso", "ldap", "active directory"],
+    "storage": ["s3", "blob", "azure storage", "gcs"],
+    "messaging": ["kafka", "rabbitmq", "sqs", "pubsub"]
+  },
+
+  "injection_format": {
+    "include_file_path": true,
+    "include_confidence": true,
+    "include_suggestions": true,
+    "max_concern_length": 200
+  },
+
+  "recovery_options": {
+    "allow_continue_anyway": true,
+    "require_justification": true,
+    "allow_plan_update": true,
+    "log_deviations": true
+  },
+
+  "hooks": {
+    "on_warn": null,
+    "on_drift": null,
+    "on_halt": "notify_human.sh"
+  }
+}

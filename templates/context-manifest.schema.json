@@ -1,0 +1,217 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "context-manifest.schema.json",
+  "title": "Context Manifest",
+  "description": "Defines mandatory and optional context artifacts for modular PRD development. Used when a module is part of a larger system.",
+  "type": "object",
+  "required": ["version", "module"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema reference"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Manifest schema version"
+    },
+    "module": {
+      "type": "object",
+      "description": "This module's identity",
+      "required": ["name", "prd_id"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable module name"
+        },
+        "prd_id": {
+          "type": "string",
+          "pattern": "^PRD-\\d{3,}$",
+          "description": "PRD identifier (e.g., PRD-025)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description of module purpose"
+        }
+      }
+    },
+    "parent_system": {
+      "type": "object",
+      "description": "The larger system this module integrates with",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Parent system name"
+        },
+        "prd_ref": {
+          "type": "string",
+          "pattern": "^PRD-\\d{3,}$",
+          "description": "Parent system PRD identifier"
+        },
+        "repo": {
+          "type": "string",
+          "description": "Parent system repository URL or path"
+        }
+      }
+    },
+    "mandatory": {
+      "type": "object",
+      "description": "Artifacts that MUST be present for pipeline to proceed",
+      "properties": {
+        "architecture_diagram": {
+          "type": "object",
+          "description": "Required system context diagram",
+          "properties": {
+            "required": {
+              "type": "boolean",
+              "default": true
+            },
+            "formats": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["dot", "gv", "mmd", "mermaid", "svg", "png"]
+              },
+              "default": ["dot", "gv", "mmd"]
+            },
+            "must_include": {
+              "type": "array",
+              "items": {"type": "string"},
+              "description": "Required elements in diagram",
+              "default": ["module_boundary", "parent_context", "interfaces"]
+            }
+          }
+        },
+        "parent_prd": {
+          "type": "object",
+          "description": "Parent system PRD requirement",
+          "properties": {
+            "required": {
+              "type": "boolean",
+              "default": true
+            },
+            "path": {
+              "type": "string",
+              "description": "Path to parent PRD file"
+            },
+            "sections_required": {
+              "type": "array",
+              "items": {"type": "integer"},
+              "description": "Which sections must be present (e.g., [1, 3, 8])"
+            }
+          }
+        },
+        "api_contracts": {
+          "type": "object",
+          "description": "API contract requirements",
+          "properties": {
+            "required": {
+              "type": "boolean",
+              "default": false
+            },
+            "formats": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["openapi", "yaml", "json", "graphql", "protobuf"]
+              }
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        },
+        "custom": {
+          "type": "array",
+          "description": "Additional mandatory artifacts",
+          "items": {
+            "type": "object",
+            "required": ["name", "path"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "validation": {
+                "type": "string",
+                "description": "Command to validate artifact (e.g., 'dot -Tpng')"
+              }
+            }
+          }
+        }
+      }
+    },
+    "optional": {
+      "type": "object",
+      "description": "Artifacts that enhance context but aren't blocking",
+      "properties": {
+        "sibling_modules": {
+          "type": "array",
+          "description": "Related modules in the same system",
+          "items": {
+            "type": "object",
+            "properties": {
+              "prd_ref": {"type": "string"},
+              "name": {"type": "string"},
+              "interface_file": {"type": "string"}
+            }
+          }
+        },
+        "deployment_targets": {
+          "type": "string",
+          "description": "Path to deployment configuration"
+        },
+        "test_fixtures": {
+          "type": "string",
+          "description": "Path to shared test fixtures from parent"
+        }
+      }
+    },
+    "interfaces": {
+      "type": "object",
+      "description": "Interface contracts this module participates in",
+      "properties": {
+        "imports": {
+          "type": "array",
+          "description": "Interfaces this module consumes",
+          "items": {
+            "type": "object",
+            "required": ["name", "provider"],
+            "properties": {
+              "name": {"type": "string"},
+              "provider": {"type": "string", "description": "PRD-XXX that provides this"},
+              "version": {"type": "string"},
+              "contract_file": {"type": "string"}
+            }
+          }
+        },
+        "exports": {
+          "type": "array",
+          "description": "Interfaces this module provides",
+          "items": {
+            "type": "object",
+            "required": ["name", "version"],
+            "properties": {
+              "name": {"type": "string"},
+              "version": {"type": "string"},
+              "stability": {
+                "type": "string",
+                "enum": ["experimental", "stable", "deprecated"]
+              },
+              "consumers": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "PRD-XXX that consume this interface"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

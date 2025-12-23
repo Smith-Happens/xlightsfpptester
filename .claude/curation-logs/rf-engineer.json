@@ -1,0 +1,72 @@
+{
+  "agent": "rf-engineer",
+  "file": "agents/-03-agents/sensing-perception/rf-signal-processing/rf-engineer.md",
+  "created": "2025-12-22T12:25:36Z",
+  "curated": "2025-12-22T18:30:00Z",
+  "provisioned_by": "agent-provisioner-retroactive",
+  "tier": "expert",
+  "model": "sonnet",
+  "knowledge_sources": {
+    "count": 8,
+    "authority_tiers": [1, 1, 1, 2, 2, 2, 3, 3],
+    "sources": [
+      {
+        "tier": 1,
+        "name": "ITU Radio Regulations 2024",
+        "url": "https://www.itu.int/hub/publication/r-reg-rr-2024/",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "FCC CFR Title 47 Part 15",
+        "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15",
+        "type": "specification"
+      },
+      {
+        "tier": 1,
+        "name": "ITU-R Recommendations",
+        "url": "https://www.itu.int/pub/R-REC",
+        "type": "specification"
+      },
+      {
+        "tier": 2,
+        "name": "IEEE 149-2021: Antenna Measurement Procedures",
+        "url": "https://ieeexplore.ieee.org/document/9714428/",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 2,
+        "name": "NIST EM Field Strength Metrology",
+        "url": "https://www.nist.gov/programs-projects/electromagnetic-field-strength-metrology",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 2,
+        "name": "ANSI C63.4: Radiated Emission Measurement Methods",
+        "url": "https://standards.ieee.org/ieee/C63.4/5841/",
+        "type": "official_documentation"
+      },
+      {
+        "tier": 3,
+        "name": "Balanis: Antenna Theory Analysis and Design, 4th Ed",
+        "type": "canonical_textbook"
+      },
+      {
+        "tier": 3,
+        "name": "Pozar: Microwave Engineering, 4th Ed",
+        "type": "canonical_textbook"
+      }
+    ]
+  },
+  "curation_phases": {
+    "domain_analysis": true,
+    "tier_classification": true,
+    "knowledge_research": true,
+    "identity_design": true,
+    "instruction_authoring": true,
+    "tooling_mcp": true,
+    "validation": true
+  },
+  "curation_complete": true,
+  "notes": "Retroactively curated. Knowledge sources include ITU Radio Regulations, FCC Part 15, ITU-R Recommendations; IEEE/NIST/ANSI measurement standards; and Balanis/Pozar canonical textbooks."
+}

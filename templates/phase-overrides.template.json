@@ -1,0 +1,50 @@
+{
+  "$schema": "./phase-overrides.schema.json",
+  "version": "1.0.0",
+  "description": "Auth Module (PRD-025) - Part of larger infrastructure planning done in PRD-000",
+
+  "externally_completed": {
+    "phase_1": true,
+    "phase_2": "partial"
+  },
+
+  "skip_reason": {
+    "phase_1": "Ideation completed as part of master infrastructure planning (PRD-000)",
+    "phase_2": "PRD exists but needs enhancement for implementation details"
+  },
+
+  "completed_externally_at": {
+    "phase_1": "2025-12-01T00:00:00Z"
+  },
+
+  "external_artifacts": {
+    "phase_1": [
+      {
+        "name": "Ideation Summary",
+        "path": ".context/mandatory/parent-prd.md#section-auth",
+        "produced_by": "Infrastructure planning team",
+        "verified": true
+      }
+    ],
+    "phase_2": [
+      {
+        "name": "Initial PRD",
+        "path": "docs/PRD.md",
+        "produced_by": "Previous development cycle",
+        "verified": false
+      }
+    ]
+  },
+
+  "entry_point": {
+    "phase": 2,
+    "mode": "enhance",
+    "prerequisites_verified": true
+  },
+
+  "human_acknowledgment": {
+    "acknowledged": true,
+    "acknowledged_at": "2025-12-21T10:00:00Z",
+    "notes": "Reviewed parent PRD and existing artifacts. Ready to enhance PRD for implementation."
+  }
+}
